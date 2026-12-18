@@ -1,3 +1,4 @@
+from django.views.decorators.http import require_GET
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -48,3 +49,51 @@ def create_event(request):
         event.save()
         return HttpResponse(f"Event created: {event.id} {event.title}", content_type="text/plain")
     return JsonResponse(form.errors.get_json_data(), status=400)
+def _not_your_event(request, event):
+    return event.organizer_id != request.user.id
+
+
+@organizer_required
+@require_POST
+def edit_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only edit your own events.", status=403, content_type="text/plain")
+    form = EventForm(request.POST, instance=event)
+    if form.is_valid():
+        form.save()
+        return HttpResponse("Event updated: " + event.title, content_type="text/plain")
+    return JsonResponse(form.errors.get_json_data(), status=400)
+
+
+@organizer_required
+@require_POST
+def cancel_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only cancel your own events.", status=403, content_type="text/plain")
+    if event.status == Event.STATUS_CANCELLED:
+        return HttpResponse("Event is already cancelled.", status=400, content_type="text/plain")
+    if event.status == Event.STATUS_COMPLETED:
+        return HttpResponse("A completed event can't be cancelled.", status=400, content_type="text/plain")
+    event.status = Event.STATUS_CANCELLED
+    event.save()
+    return HttpResponse("Event cancelled: " + event.title, content_type="text/plain")
+
+
+@organizer_required
+@require_GET
+def participants(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only see your own events' participants.", status=403, content_type="text/plain")
+    people = [
+        {
+            "username": r.student.username,
+            "name": r.student.get_full_name(),
+            "email": r.student.email,
+            "registered_at": r.registered_at.isoformat(),
+        }
+        for r in event.registrations.select_related("student")
+    ]
+    return JsonResponse({"event": event.title, "count": len(people), "participants": people})
