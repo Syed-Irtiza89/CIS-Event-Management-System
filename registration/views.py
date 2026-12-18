@@ -8,6 +8,9 @@ from .services import register_for_event, cancel_registration
 from django.http import HttpResponse
 from django.utils import timezone
 from events.models import Event
+from django.http import JsonResponse
+from .forms import EventForm
+from .permissions import organizer_required
 
 
 def event_list(request):
@@ -34,3 +37,14 @@ def cancel(request, event_id):
     except ValidationError as e:
         return HttpResponse(" ".join(e.messages), status=400, content_type="text/plain")
     return HttpResponse("Registration cancelled for " + event.title, content_type="text/plain")
+
+@organizer_required
+@require_POST
+def create_event(request):
+    form = EventForm(request.POST)
+    if form.is_valid():
+        event = form.save(commit=False)
+        event.organizer = request.user
+        event.save()
+        return HttpResponse(f"Event created: {event.id} {event.title}", content_type="text/plain")
+    return JsonResponse(form.errors.get_json_data(), status=400)
