@@ -68,7 +68,11 @@ class Event(models.Model):
     registration_deadline = models.DateTimeField(null=True, blank=True)
     # max students allowed for this event
     capacity = models.PositiveIntegerField()
-    accept_teams = models.BooleanField(default=False)
+    # participation (competitions only; plain events are individual-only)
+    allow_individual = models.BooleanField(default=True)
+    allow_teams = models.BooleanField(default=False)
+    team_min_size = models.PositiveSmallIntegerField(default=2)
+    team_max_size = models.PositiveSmallIntegerField(default=4)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_UPCOMING)
     organizer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="organized_events")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -76,7 +80,7 @@ class Event(models.Model):
     # fee (every type)
     is_paid = models.BooleanField(default=False)
     fee_amount = models.PositiveIntegerField(default=0)
-    fee_per = models.CharField(max_length=6, choices=FEE_PER_CHOICES, default="person")
+    individual_fee = models.PositiveIntegerField(default=0)
     payment_method = models.CharField(max_length=30, blank=True)
     account_title = models.CharField(max_length=120, blank=True)
     account_number = models.CharField(max_length=60, blank=True)
@@ -137,10 +141,39 @@ class Event(models.Model):
         return timezone.localtime(self.registration_deadline).strftime("%b %d, %Y %I:%M %p")
 
     @property
+    def fee_options(self):
+        if not self.is_paid:
+            return []
+        if not self.is_competition:
+            return [{"label": "Individual", "amount": self.fee_amount}]
+        options = []
+        if self.allow_individual:
+            options.append({"label": "Individual", "amount": self.individual_fee})
+        if self.allow_teams:
+            for tf in self.team_fees.all():
+                options.append({"label": f"Team of {tf.size}", "amount": tf.amount})
+        return options
+
+    def team_fee_for(self, size):
+        if not self.allow_teams or size < self.team_min_size or size > self.team_max_size:
+            raise ValueError(f"Team size {size} is not allowed for this event.")
+        tf = self.team_fees.filter(size=size).first()
+        if not tf:
+            raise ValueError(f"No team fee configured for size {size}.")
+        return tf.amount
+
+    @property
     def fee_label(self):
         if not self.is_paid:
             return "Free"
-        return f"PKR {self.fee_amount} / {self.fee_per}"
+        options = self.fee_options
+        if not options:
+            return f"PKR {self.fee_amount}"
+        amounts = [opt["amount"] for opt in options]
+        min_amount = min(amounts)
+        if len(options) > 1 and len(set(amounts)) > 1:
+            return f"From PKR {min_amount}"
+        return f"PKR {min_amount}"
 
     @property
     def is_competition(self):
@@ -155,6 +188,19 @@ class Event(models.Model):
         if self.start_datetime and self.end_datetime:
             if self.end_datetime <= self.start_datetime:
                 raise ValidationError("End time should be after start time.")
+
+
+class TeamFee(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="team_fees")
+    size = models.PositiveSmallIntegerField()
+    amount = models.PositiveIntegerField()
+
+    class Meta:
+        unique_together = [("event", "size")]
+        ordering = ["size"]
+
+    def __str__(self):
+        return f"{self.event.title} - Team of {self.size}: PKR {self.amount}"
 
 
 class Speaker(models.Model):
@@ -193,6 +239,8 @@ class Registration(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="registrations")
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name="event_registrations")
     team_name = models.CharField(max_length=80, blank=True)
+    team_size = models.PositiveSmallIntegerField(default=1)
+    total_fee = models.PositiveIntegerField(default=0)
     payment_status = models.CharField(max_length=10, choices=PAYMENT_CHOICES, default="free")
     payment_proof = models.ImageField(upload_to="payments/", blank=True)
     transaction_id = models.CharField(max_length=60, blank=True)
@@ -216,8 +264,24 @@ class Registration(models.Model):
             if not self.pk and self.event.is_full():
                 raise ValidationError("This event is already full.")
 
+    @property
+    def leader(self):
+        return self.members.filter(is_leader=True).first()
+
     def __str__(self):
         return self.student.username + " -> " + self.event.title
+
+
+class TeamMember(models.Model):
+    registration = models.ForeignKey(Registration, on_delete=models.CASCADE, related_name="members")
+    name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=12)
+    cnic = models.CharField(max_length=15)
+    email = models.EmailField()
+    is_leader = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.name} ({self.registration.event.title})"
 
     def clean(self):
         # some checks before saving (also used by admin form)
