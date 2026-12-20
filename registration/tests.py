@@ -112,3 +112,23 @@ class OrganizerTests(BaseTest):
         self.client.force_login(self.org)
         r = self.client.get(f"/organizer/events/{self.event.id}/participants/")
         self.assertEqual(r.json()["count"], 1)
+
+    def test_organizer_can_delete_own_event(self):
+        Registration.objects.create(event=self.event, student=self.stu)
+        self.client.force_login(self.org)
+        r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Event.objects.filter(id=self.event.id).exists())
+        self.assertEqual(Registration.objects.count(), 0)
+
+    def test_other_organizer_cannot_delete(self):
+        self.client.force_login(self.org2)
+        r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
+        self.assertEqual(r.status_code, 403)
+        self.assertTrue(Event.objects.filter(id=self.event.id).exists())
+
+    def test_student_cannot_delete(self):
+        self.client.force_login(self.stu)
+        r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
+        self.assertEqual(r.status_code, 403)
+        self.assertTrue(Event.objects.filter(id=self.event.id).exists())

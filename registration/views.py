@@ -97,3 +97,12 @@ def participants(request, event_id):
         for r in event.registrations.select_related("student")
     ]
     return JsonResponse({"event": event.title, "count": len(people), "participants": people})
+@organizer_required
+@require_POST
+def delete_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only delete your own events.", status=403, content_type="text/plain")
+    title = event.title
+    event.delete()
+    return HttpResponse("Event deleted: " + title, content_type="text/plain")
