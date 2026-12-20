@@ -1,3 +1,4 @@
+from django.contrib.messages import get_messages
 from datetime import timedelta
 
 from django.contrib.auth.models import User
@@ -12,6 +13,8 @@ def make_user(username, role):
     UserProfile.objects.create(user=user, role=role)
     return user
 
+def msgs(response):
+    return [str(m) for m in get_messages(response.wsgi_request)]
 
 class BaseTest(TestCase):
     def setUp(self):
@@ -35,41 +38,46 @@ class BaseTest(TestCase):
 
 
 class StudentRegistrationTests(BaseTest):
+    def go(self, user, name):
+        self.client.force_login(user)
+        return self.client.post(f"/events/{self.event.id}/{name}/")
+
     def test_student_can_register(self):
-        self.client.force_login(self.stu)
-        r = self.client.post(f"/events/{self.event.id}/register/")
-        self.assertEqual(r.status_code, 200)
+        r = self.go(self.stu, "register")
+        self.assertRedirects(r, f"/events/{self.event.id}/", fetch_redirect_response=False)
         self.assertEqual(self.event.registrations.count(), 1)
 
     def test_duplicate_registration_rejected(self):
-        self.client.force_login(self.stu)
-        self.client.post(f"/events/{self.event.id}/register/")
-        r = self.client.post(f"/events/{self.event.id}/register/")
-        self.assertEqual(r.status_code, 400)
+        self.go(self.stu, "register")
+        r = self.go(self.stu, "register")
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self.event.registrations.count(), 1)
+        self.assertTrue(any("already" in m for m in msgs(r)))
 
     def test_full_event_rejected(self):
         Registration.objects.create(event=self.event, student=self.stu)
-        self.client.force_login(self.stu2)
-        r = self.client.post(f"/events/{self.event.id}/register/")
-        self.assertEqual(r.status_code, 400)
+        r = self.go(self.stu2, "register")
+        self.assertFalse(Registration.objects.filter(student=self.stu2).exists())
+        self.assertTrue(any("full" in m.lower() for m in msgs(r)))
 
     def test_organizer_cannot_register(self):
-        self.client.force_login(self.org)
-        r = self.client.post(f"/events/{self.event.id}/register/")
-        self.assertEqual(r.status_code, 400)
+        r = self.go(self.org, "register")
+        self.assertEqual(Registration.objects.count(), 0)
+        self.assertTrue(any("students" in m.lower() for m in msgs(r)))
 
     def test_started_event_rejected(self):
         self.event.start_datetime = timezone.now() - timedelta(hours=1)
         self.event.save()
-        self.client.force_login(self.stu)
-        r = self.client.post(f"/events/{self.event.id}/register/")
-        self.assertEqual(r.status_code, 400)
+        r = self.go(self.stu, "register")
+        self.assertEqual(Registration.objects.count(), 0)
+        self.assertTrue(any("started" in m for m in msgs(r)))
 
     def test_cancel_registration(self):
         Registration.objects.create(event=self.event, student=self.stu)
-        self.client.force_login(self.stu)
-        self.assertEqual(self.client.post(f"/events/{self.event.id}/cancel/").status_code, 200)
-        self.assertEqual(self.client.post(f"/events/{self.event.id}/cancel/").status_code, 400)
+        self.go(self.stu, "cancel")
+        self.assertEqual(Registration.objects.count(), 0)
+        r = self.go(self.stu, "cancel")
+        self.assertTrue(any("not registered" in m for m in msgs(r)))
 
     def test_register_requires_login(self):
         r = self.client.post(f"/events/{self.event.id}/register/")

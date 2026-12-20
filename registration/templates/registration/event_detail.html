@@ -1,3 +1,4 @@
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
 <h1>{{ event.title }}</h1>
 <p>{{ event.description }}</p>
 <p>{{ event.venue }} | {{ event.start_datetime }} to {{ event.end_datetime }}</p>

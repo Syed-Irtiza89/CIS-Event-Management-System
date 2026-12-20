@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
@@ -9,6 +9,7 @@ from events.models import Event, Registration
 from .forms import EventForm
 from .permissions import organizer_required
 from .services import cancel_registration, register_for_event
+from django.contrib import messages
 
 def event_list(request):
     events = Event.objects.filter(status="upcoming", start_datetime__gt=timezone.now())
@@ -22,8 +23,11 @@ def register(request, event_id):
     try:
         register_for_event(request.user, event)
     except ValidationError as e:
-        return HttpResponse(" ".join(e.messages), status=400, content_type="text/plain")
-    return HttpResponse("Registered for " + event.title, content_type="text/plain")
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, "You are registered for " + event.title + ".")
+    return redirect("event_detail", event_id=event.id)
+
 
 @login_required
 @require_POST
@@ -32,8 +36,10 @@ def cancel(request, event_id):
     try:
         cancel_registration(request.user, event)
     except ValidationError as e:
-        return HttpResponse(" ".join(e.messages), status=400, content_type="text/plain")
-    return HttpResponse("Registration cancelled for " + event.title, content_type="text/plain")
+        messages.error(request, " ".join(e.messages))
+    else:
+        messages.success(request, "Registration cancelled for " + event.title + ".")
+    return redirect("event_detail", event_id=event.id)
 
 @organizer_required
 @require_POST
