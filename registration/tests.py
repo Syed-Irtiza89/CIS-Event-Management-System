@@ -132,3 +132,21 @@ class OrganizerTests(BaseTest):
         r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
         self.assertEqual(r.status_code, 403)
         self.assertTrue(Event.objects.filter(id=self.event.id).exists())
+
+class PageTests(BaseTest):
+    def test_event_detail_page(self):
+        r = self.client.get(f"/events/{self.event.id}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Test")
+
+    def test_my_registrations_page(self):
+        Registration.objects.create(event=self.event, student=self.stu)
+        self.client.force_login(self.stu)
+        r = self.client.get("/my-registrations/")
+        self.assertContains(r, "Test")
+
+    def test_organizer_events_blocks_students(self):
+        self.client.force_login(self.stu)
+        self.assertEqual(self.client.get("/organizer/events/").status_code, 403)
+        self.client.force_login(self.org)
+        self.assertContains(self.client.get("/organizer/events/"), "Test")

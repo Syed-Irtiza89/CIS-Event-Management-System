@@ -1,0 +1,9 @@
+<h1>My events</h1>
+<ul>
+{% for e in events %}
+  <li>{{ e.title }} - {{ e.registered_count }}/{{ e.capacity }} ({{ e.status }})
+      <a href="{% url 'participants' e.id %}">Participants</a></li>
+{% empty %}
+  <li>No events yet.</li>
+{% endfor %}
+</ul>

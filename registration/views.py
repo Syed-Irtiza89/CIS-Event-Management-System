@@ -1,18 +1,14 @@
-from django.views.decorators.http import require_GET
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_POST
-from .services import register_for_event, cancel_registration
-# Create your views here.
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from events.models import Event
-from django.http import JsonResponse
+from django.views.decorators.http import require_GET, require_POST
+
+from events.models import Event, Registration
 from .forms import EventForm
 from .permissions import organizer_required
-
+from .services import cancel_registration, register_for_event
 
 def event_list(request):
     events = Event.objects.filter(status="upcoming", start_datetime__gt=timezone.now())
@@ -106,3 +102,27 @@ def delete_event(request, event_id):
     title = event.title
     event.delete()
     return HttpResponse("Event deleted: " + title, content_type="text/plain")
+
+@organizer_required
+@require_GET
+def organizer_events(request):
+    events = Event.objects.filter(organizer=request.user)
+    return render(request, "registration/organizer_events.html", {"events": events})
+
+
+@require_GET
+def event_detail(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    is_registered = (
+        request.user.is_authenticated
+        and event.registrations.filter(student=request.user).exists()
+    )
+    return render(request, "registration/event_detail.html",
+                  {"event": event, "is_registered": is_registered})
+
+
+@login_required
+@require_GET
+def my_registrations(request):
+    registrations = Registration.objects.filter(student=request.user).select_related("event")
+    return render(request, "registration/my_registrations.html", {"registrations": registrations})

@@ -1,0 +1,11 @@
+<h1>{{ event.title }}</h1>
+<p>{{ event.description }}</p>
+<p>{{ event.venue }} | {{ event.start_datetime }} to {{ event.end_datetime }}</p>
+<p>Status: {{ event.status }} | Seats left: {{ event.seats_left }}</p>
+{% if user.is_authenticated %}
+  {% if is_registered %}
+    <form method="post" action="{% url 'cancel' event.id %}">{% csrf_token %}<button>Cancel registration</button></form>
+  {% else %}
+    <form method="post" action="{% url 'register' event.id %}">{% csrf_token %}<button>Register</button></form>
+  {% endif %}
+{% endif %}

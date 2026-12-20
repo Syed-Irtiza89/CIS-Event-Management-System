@@ -10,4 +10,7 @@ urlpatterns = [
     path("organizer/events/<int:event_id>/cancel/", views.cancel_event, name="cancel_event"),
     path("organizer/events/<int:event_id>/participants/", views.participants, name="participants"),
         path("organizer/events/<int:event_id>/delete/", views.delete_event, name="delete_event"),
+            path("events/<int:event_id>/", views.event_detail, name="event_detail"),
+    path("my-registrations/", views.my_registrations, name="my_registrations"),
+    path("organizer/events/", views.organizer_events, name="organizer_events"),
 ]
