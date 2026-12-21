@@ -50,10 +50,17 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'events',
+
+    # Student 2 (auth / users)
+    'rest_framework',
+    'rest_framework.authtoken',
+    'corsheaders',
+    'accounts',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',  # keep above CommonMiddleware
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -152,3 +159,37 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# ---------------------------------------------------------------------------
+# Student 2: authentication (Django REST framework + CORS)
+# ---------------------------------------------------------------------------
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',  # secure by default
+    ],
+    'DEFAULT_THROTTLE_RATES': {'auth': '20/min'},  # register / login attempts
+}
+
+# Frontend dev servers allowed to call the API
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+]
+
+# Only these email domains may sign up. Empty list = any domain (development).
+ALLOWED_EMAIL_DOMAINS = []
+
+# Email verification + password reset
+REQUIRE_EMAIL_VERIFICATION = True   # new accounts stay inactive until the emailed link is opened
+SITE_URL = 'http://127.0.0.1:8000'  # backend address used in verification links
+FRONTEND_URL = 'http://localhost:5173'  # frontend address used in password-reset links
+DEFAULT_FROM_EMAIL = 'CIS Events <no-reply@cis-events.local>'
+# Development: emails are printed in the terminal running `runserver`.
+# For real sending, switch to the SMTP backend and set EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
