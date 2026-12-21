@@ -184,3 +184,12 @@ CORS_ALLOWED_ORIGINS = [
 
 # Only these email domains may sign up. Empty list = any domain (development).
 ALLOWED_EMAIL_DOMAINS = []
+
+# Email verification + password reset
+REQUIRE_EMAIL_VERIFICATION = True   # new accounts stay inactive until the emailed link is opened
+SITE_URL = 'http://127.0.0.1:8000'  # backend address used in verification links
+FRONTEND_URL = 'http://localhost:5173'  # frontend address used in password-reset links
+DEFAULT_FROM_EMAIL = 'CIS Events <no-reply@cis-events.local>'
+# Development: emails are printed in the terminal running `runserver`.
+# For real sending, switch to the SMTP backend and set EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

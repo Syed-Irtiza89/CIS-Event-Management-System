@@ -26,3 +26,25 @@ class OrganizerRequestAdmin(admin.ModelAdmin):
             req.reject(request.user)
             count += 1
         self.message_user(request, f'{count} request(s) rejected.', messages.SUCCESS)
+
+
+from .models import AuditLog  # noqa: E402
+
+
+@admin.register(AuditLog)
+class AuditLogAdmin(admin.ModelAdmin):
+    """Read-only security history."""
+
+    list_display = ('created_at', 'user', 'event', 'ip_address', 'detail')
+    list_filter = ('event',)
+    search_fields = ('user__username', 'detail', 'ip_address')
+    date_hierarchy = 'created_at'
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

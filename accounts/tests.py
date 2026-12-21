@@ -1,6 +1,8 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import User
+from django.core import mail
+from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -8,9 +10,9 @@ from rest_framework.test import APITestCase
 
 from events.models import Event, UserProfile
 
-from .models import OrganizerRequest
+from .models import AuditLog, OrganizerRequest
 from .permissions import IsEventOrganizerOrAdmin, IsOrganizer, IsStudent
-from .utils import get_role
+from .utils import get_role, make_uid_and_token
 
 PASSWORD = 'Str0ng!Passw0rd'
 
@@ -22,7 +24,14 @@ def make_user(username, role=None, **extra):
     return user
 
 
-class RegisterLoginTests(APITestCase):
+class ThrottleSafeTestCase(APITestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()  # throttle counters live in the cache; start every test fresh
+
+
+@override_settings(REQUIRE_EMAIL_VERIFICATION=False)
+class RegisterLoginTests(ThrottleSafeTestCase):
     def register(self, username='ali', **extra):
         data = {'username': username, 'email': f'{username}@uni.edu', 'password': PASSWORD, 'password2': PASSWORD,
                 'student_id': 'CIS-001', **extra}
@@ -165,3 +174,141 @@ class PermissionClassTests(APITestCase):
         self.assertTrue(perm.has_object_permission(req(self.org1), None, self.event))
         self.assertFalse(perm.has_object_permission(req(self.org2), None, self.event))
         self.assertTrue(perm.has_object_permission(req(self.admin), None, self.event))
+
+
+class EmailVerificationTests(ThrottleSafeTestCase):
+    def register(self, username='ali'):
+        return self.client.post(reverse('register'), {
+            'username': username, 'email': f'{username}@uni.edu',
+            'password': PASSWORD, 'password2': PASSWORD})
+
+    def verify_link(self, user):
+        uid, token = make_uid_and_token(user)
+        return reverse('verify-email', args=[uid, token])
+
+    def test_register_sends_email_and_account_starts_inactive(self):
+        res = self.register()
+        self.assertEqual(res.status_code, 201)
+        self.assertNotIn('token', res.data)
+        user = User.objects.get(username='ali')
+        self.assertFalse(user.is_active)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('/api/auth/verify-email/', mail.outbox[0].body)
+
+    def test_cannot_login_before_verifying(self):
+        self.register()
+        res = self.client.post(reverse('login'), {'login': 'ali', 'password': PASSWORD})
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('verify your email', str(res.data).lower())
+
+    def test_wrong_password_on_unverified_account_gives_generic_error(self):
+        self.register()
+        res = self.client.post(reverse('login'), {'login': 'ali', 'password': 'wrong'})
+        self.assertIn('Invalid', str(res.data))
+
+    def test_verify_link_activates_then_login_works(self):
+        self.register()
+        user = User.objects.get(username='ali')
+        self.assertEqual(self.client.get(self.verify_link(user)).status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertEqual(self.client.post(reverse('login'), {'login': 'ali', 'password': PASSWORD}).status_code, 200)
+        self.assertTrue(AuditLog.objects.filter(user=user, event='email_verified').exists())
+
+    def test_bad_verify_link_rejected(self):
+        self.assertEqual(self.client.get(reverse('verify-email', args=['abc', 'bad-token'])).status_code, 400)
+
+    def test_resend_verification_is_silent_about_unknown_emails(self):
+        self.register()
+        mail.outbox.clear()
+        known = self.client.post(reverse('resend-verification'), {'email': 'ali@uni.edu'})
+        unknown = self.client.post(reverse('resend-verification'), {'email': 'nobody@uni.edu'})
+        self.assertEqual(known.data, unknown.data)
+        self.assertEqual(len(mail.outbox), 1)  # only the real one got an email
+
+
+class PasswordResetTests(ThrottleSafeTestCase):
+    def setUp(self):
+        super().setUp()
+        self.user = make_user('ali', UserProfile.ROLE_STUDENT)
+
+    def test_full_reset_flow(self):
+        res = self.client.post(reverse('password-reset'), {'email': 'ali@uni.edu'})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        uid, token = make_uid_and_token(self.user)
+        res = self.client.post(reverse('password-reset-confirm'),
+                               {'uid': uid, 'token': token, 'new_password': 'Br4nd!NewPassw0rd'})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(self.client.post(reverse('login'), {'login': 'ali', 'password': 'Br4nd!NewPassw0rd'}).status_code, 200)
+        self.assertEqual(self.client.post(reverse('login'), {'login': 'ali', 'password': PASSWORD}).status_code, 400)
+
+    def test_unknown_email_gets_same_answer_and_no_email(self):
+        known = self.client.post(reverse('password-reset'), {'email': 'ali@uni.edu'}).data
+        mail.outbox.clear()
+        unknown = self.client.post(reverse('password-reset'), {'email': 'ghost@uni.edu'}).data
+        self.assertEqual(known, unknown)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_token_cannot_be_reused(self):
+        uid, token = make_uid_and_token(self.user)
+        data = {'uid': uid, 'token': token, 'new_password': 'Br4nd!NewPassw0rd'}
+        self.assertEqual(self.client.post(reverse('password-reset-confirm'), data).status_code, 200)
+        data['new_password'] = 'Y3t!Another0ne'
+        self.assertEqual(self.client.post(reverse('password-reset-confirm'), data).status_code, 400)
+
+    def test_weak_password_and_bad_token_rejected(self):
+        uid, token = make_uid_and_token(self.user)
+        self.assertEqual(self.client.post(reverse('password-reset-confirm'),
+                                          {'uid': uid, 'token': token, 'new_password': '123'}).status_code, 400)
+        self.assertEqual(self.client.post(reverse('password-reset-confirm'),
+                                          {'uid': uid, 'token': 'nope', 'new_password': 'Br4nd!NewPassw0rd'}).status_code, 400)
+
+    def test_reset_logs_out_existing_tokens(self):
+        login = self.client.post(reverse('login'), {'login': 'ali', 'password': PASSWORD}).data['token']
+        uid, token = make_uid_and_token(self.user)
+        self.client.post(reverse('password-reset-confirm'),
+                         {'uid': uid, 'token': token, 'new_password': 'Br4nd!NewPassw0rd'})
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {login}')
+        self.assertEqual(self.client.get(reverse('me')).status_code, 401)
+
+
+@override_settings(REQUIRE_EMAIL_VERIFICATION=False)
+class AuditLogTests(ThrottleSafeTestCase):
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser('boss', 'boss@uni.edu', PASSWORD)
+
+    def test_events_are_recorded(self):
+        self.client.post(reverse('register'), {'username': 'ali', 'email': 'ali@uni.edu',
+                                               'password': PASSWORD, 'password2': PASSWORD})
+        self.client.post(reverse('login'), {'login': 'ali', 'password': 'wrong'})
+        token = self.client.post(reverse('login'), {'login': 'ali', 'password': PASSWORD}).data['token']
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token}')
+        self.client.post(reverse('logout'))
+        events = set(AuditLog.objects.values_list('event', flat=True))
+        self.assertTrue({'register', 'login_failed', 'login_success', 'logout'} <= events)
+
+    def test_failed_login_never_stores_the_password(self):
+        self.client.post(reverse('login'), {'login': 'ali', 'password': 'SuperSecret123!'})
+        for row in AuditLog.objects.all():
+            self.assertNotIn('SuperSecret123!', row.detail)
+
+    def test_role_change_is_logged(self):
+        student = make_user('ali', UserProfile.ROLE_STUDENT)
+        req = OrganizerRequest.objects.create(user=student, society_name='CIS Society', reason='x')
+        req.approve(self.admin)
+        self.assertTrue(AuditLog.objects.filter(user=student, event='role_changed').exists())
+
+    def test_only_admins_can_read_the_audit_log(self):
+        self.client.force_authenticate(make_user('ali', UserProfile.ROLE_STUDENT))
+        self.assertEqual(self.client.get(reverse('audit-log')).status_code, 403)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.get(reverse('audit-log')).status_code, 200)
+
+    def test_audit_log_filter(self):
+        self.client.post(reverse('login'), {'login': 'ghost', 'password': 'x'})
+        self.client.force_authenticate(self.admin)
+        res = self.client.get(reverse('audit-log') + '?event=login_failed')
+        self.assertEqual(len(res.data), 1)
+        self.assertEqual(self.client.get(reverse('audit-log') + '?event=logout').data, [])

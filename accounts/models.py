@@ -57,6 +57,10 @@ class OrganizerRequest(models.Model):
         self.reviewed_by = admin_user
         self.reviewed_at = timezone.now()
         self.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+        AuditLog.objects.create(
+            user=self.user, event='role_changed',
+            detail=f'Approved as organizer for {self.society_name} by {admin_user.username}',
+        )
 
     def reject(self, admin_user):
         from django.utils import timezone
@@ -65,3 +69,39 @@ class OrganizerRequest(models.Model):
         self.reviewed_by = admin_user
         self.reviewed_at = timezone.now()
         self.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+        AuditLog.objects.create(
+            user=self.user, event='role_changed',
+            detail=f'Organizer request for {self.society_name} rejected by {admin_user.username}',
+        )
+
+
+class AuditLog(models.Model):
+    """Security history: who did what, when, and from where. Read-only for admins."""
+
+    EVENT_CHOICES = [
+        ('register', 'Registered'),
+        ('email_verified', 'Email verified'),
+        ('login_success', 'Login success'),
+        ('login_failed', 'Login failed'),
+        ('logout', 'Logout'),
+        ('password_changed', 'Password changed'),
+        ('password_reset_requested', 'Password reset requested'),
+        ('password_reset', 'Password reset completed'),
+        ('organizer_requested', 'Organizer role requested'),
+        ('role_changed', 'Role changed'),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='audit_logs'
+    )
+    event = models.CharField(max_length=30, choices=EVENT_CHOICES)
+    detail = models.CharField(max_length=255, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        who = self.user.username if self.user else 'anonymous'
+        return f'{self.created_at:%Y-%m-%d %H:%M} {who}: {self.event}'

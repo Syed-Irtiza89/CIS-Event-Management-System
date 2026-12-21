@@ -8,7 +8,7 @@ from rest_framework import serializers
 from events.models import UserProfile
 
 from .models import OrganizerRequest
-from .utils import get_role
+from .utils import get_role, user_from_uid_and_token
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -84,7 +84,9 @@ class RegisterSerializer(serializers.Serializer):
         password = validated_data.pop('password')
         validated_data.pop('password2')
         profile_data = {k: validated_data.pop(k) for k in ('student_id', 'phone', 'department') if k in validated_data}
-        user = User.objects.create_user(password=password, **validated_data)
+        user = User.objects.create_user(
+            password=password, is_active=not settings.REQUIRE_EMAIL_VERIFICATION, **validated_data
+        )
         UserProfile.objects.create(user=user, role=UserProfile.ROLE_STUDENT, **profile_data)
         return user
 
@@ -103,6 +105,10 @@ class LoginSerializer(serializers.Serializer):
             username = match.username if match else login
         user = authenticate(request=self.context.get('request'), username=username, password=attrs['password'])
         if user is None:
+            # Right password but account not activated yet? Say so (only reveals this to the password owner).
+            pending = User.objects.filter(username=username, is_active=False).first()
+            if pending and pending.check_password(attrs['password']):
+                raise serializers.ValidationError('Please verify your email first. Check your inbox for the link.')
             raise serializers.ValidationError('Invalid username/email or password.')
         attrs['user'] = user
         return attrs
@@ -135,3 +141,35 @@ class OrganizerRequestSerializer(serializers.ModelSerializer):
         if OrganizerRequest.objects.filter(user=user, status=OrganizerRequest.STATUS_PENDING).exists():
             raise serializers.ValidationError('You already have a pending request.')
         return attrs
+
+
+class ResendVerificationSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(write_only=True, style={'input_type': 'password'})
+
+    def validate(self, attrs):
+        user = user_from_uid_and_token(attrs['uid'], attrs['token'])
+        if user is None:
+            raise serializers.ValidationError('This reset link is invalid or has expired.')
+        validate_password(attrs['new_password'], user=user)
+        attrs['user'] = user
+        return attrs
+
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', default=None, read_only=True)
+
+    class Meta:
+        from .models import AuditLog as _AuditLog
+
+        model = _AuditLog
+        fields = ('id', 'username', 'event', 'detail', 'ip_address', 'created_at')
