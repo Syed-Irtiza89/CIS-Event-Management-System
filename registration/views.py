@@ -43,12 +43,15 @@ def cancel(request, event_id):
 
 @organizer_required
 @require_http_methods(["GET", "POST"])
+@organizer_required
+@require_http_methods(["GET", "POST"])
 def create_event(request):
-    form = EventForm(request.POST) if request.method == "POST" else EventForm()
+    form = EventForm(request.POST, request.FILES) if request.method == "POST" else EventForm()
     if request.method == "POST" and form.is_valid():
         event = form.save(commit=False)
         event.organizer = request.user
         event.save()
+        form.sync_team_fees(event)
         messages.success(request, "Event created: " + event.title)
         return redirect("organizer_events")
     status = 400 if request.method == "POST" else 200
@@ -61,7 +64,10 @@ def edit_event(request, event_id):
     event = get_object_or_404(Event, id=event_id)
     if _not_your_event(request, event):
         return HttpResponse("You can only edit your own events.", status=403, content_type="text/plain")
-    form = EventForm(request.POST, instance=event) if request.method == "POST" else EventForm(instance=event)
+    if request.method == "POST":
+        form = EventForm(request.POST, request.FILES, instance=event)
+    else:
+        form = EventForm(instance=event)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Event updated: " + event.title)

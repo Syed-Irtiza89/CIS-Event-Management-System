@@ -5,8 +5,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.utils import timezone
 
-from events.models import Event, Registration, UserProfile
-
+from events.models import Event, Registration, TeamFee, UserProfile
+from .forms import EventForm
 
 def make_user(username, role):
     user = User.objects.create_user(username=username, password="pass12345")
@@ -30,11 +30,18 @@ class BaseTest(TestCase):
             capacity=1, organizer=self.org,
         )
         self.form_data = {
-            "title": "New", "description": "d", "venue": "v",
+            "type": "Event", "category": "Workshop", "title": "New",
+            "short_description": "s", "description": "d", "venue": "v", "capacity": 10,
             "start_datetime": (now + timedelta(days=5)).strftime("%Y-%m-%d %H:%M"),
             "end_datetime": (now + timedelta(days=5, hours=2)).strftime("%Y-%m-%d %H:%M"),
-            "capacity": 10,
+            "registration_deadline": (now + timedelta(days=3)).strftime("%Y-%m-%d %H:%M"),
+            "fee_mode": "free",
         }
+
+    def data(self, **over):
+        d = dict(self.form_data)
+        d.update(over)
+        return d
 
 
 class StudentRegistrationTests(BaseTest):
@@ -135,6 +142,7 @@ class OrganizerTests(BaseTest):
         data["title"] = "Renamed"
         data["start_datetime"] = timezone.localtime(self.event.start_datetime).strftime("%Y-%m-%d %H:%M")
         data["end_datetime"] = timezone.localtime(self.event.end_datetime).strftime("%Y-%m-%d %H:%M")
+        data["registration_deadline"] = data["start_datetime"]
         r = self.client.post(f"/organizer/events/{self.event.id}/edit/", data)
         self.assertEqual(r.status_code, 302)
         self.event.refresh_from_db()
@@ -178,3 +186,105 @@ class OrganizerTests(BaseTest):
         r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
         self.assertEqual(r.status_code, 403)
         self.assertTrue(Event.objects.filter(id=self.event.id).exists())
+
+class EventFormTests(BaseTest):
+    PAY = {"account_title": "CIS", "account_number": "0312-1234567", "bank_name": "JazzCash"}
+
+    def test_valid_free_event(self):
+        form = EventForm(self.data())
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_deadline_after_start_rejected(self):
+        later = (timezone.now() + timedelta(days=9)).strftime("%Y-%m-%d %H:%M")
+        form = EventForm(self.data(registration_deadline=later))
+        self.assertFalse(form.is_valid())
+        self.assertIn("registration_deadline", form.errors)
+
+    def test_deadline_is_required(self):
+        d = self.data()
+        del d["registration_deadline"]
+        self.assertFalse(EventForm(d).is_valid())
+
+    def test_category_must_match_type(self):
+        form = EventForm(self.data(category="Hackathon"))
+        self.assertFalse(form.is_valid())
+        self.assertIn("category", form.errors)
+
+    def test_competition_needs_individual_or_teams(self):
+        form = EventForm(self.data(type="Competition", category="Hackathon"))
+        self.assertFalse(form.is_valid())
+
+    def test_team_max_below_min_rejected(self):
+        form = EventForm(self.data(type="Competition", category="Hackathon",
+                                   allow_teams="on", team_min=5, team_max=3))
+        self.assertFalse(form.is_valid())
+        self.assertIn("team_max", form.errors)
+
+    def test_paid_event_needs_fee_and_account(self):
+        self.assertFalse(EventForm(self.data(fee_mode="paid", fee_amount=0, **self.PAY)).is_valid())
+        self.assertFalse(EventForm(self.data(fee_mode="paid", fee_amount=500)).is_valid())
+        self.assertTrue(EventForm(self.data(fee_mode="paid", fee_amount=500, **self.PAY)).is_valid())
+
+    def test_competition_team_fees_saved(self):
+        form = EventForm(self.data(type="Competition", category="Hackathon", allow_individual="on",
+                                   allow_teams="on", team_min=2, team_max=3, fee_mode="paid",
+                                   individual_fee=500, team_fee_2=1000, team_fee_3=1400, **self.PAY))
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save(commit=False)
+        event.organizer = self.org
+        event.save()
+        form.sync_team_fees(event)
+        self.assertEqual({t.size: t.amount for t in event.team_fees.all()}, {2: 1000, 3: 1400})
+        self.assertTrue(event.is_paid)
+        self.assertEqual((event.team_min_size, event.team_max_size), (2, 3))
+
+    def test_missing_team_fee_rejected(self):
+        form = EventForm(self.data(type="Competition", category="Hackathon", allow_teams="on",
+                                   team_min=2, team_max=3, fee_mode="paid", individual_fee=500,
+                                   team_fee_2=1000, **self.PAY))
+        self.assertFalse(form.is_valid())
+
+    def test_changing_team_range_removes_old_rows(self):
+        form = EventForm(self.data(type="Competition", category="Hackathon", allow_teams="on",
+                                   team_min=2, team_max=4, fee_mode="paid", team_fee_2=1, team_fee_3=2,
+                                   team_fee_4=3, **self.PAY))
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save(commit=False)
+        event.organizer = self.org
+        event.save()
+        form.sync_team_fees(event)
+        self.assertEqual(event.team_fees.count(), 3)
+        again = EventForm(self.data(type="Competition", category="Hackathon", allow_teams="on",
+                                    team_min=2, team_max=3, fee_mode="paid", team_fee_2=1, team_fee_3=2,
+                                    **self.PAY), instance=event)
+        self.assertTrue(again.is_valid(), again.errors)
+        again.save()
+        self.assertEqual(sorted(event.team_fees.values_list("size", flat=True)), [2, 3])
+
+    def test_free_event_zeroes_fees(self):
+        form = EventForm(self.data(fee_amount=999, account_title="x"))
+        self.assertTrue(form.is_valid(), form.errors)
+        event = form.save(commit=False)
+        self.assertEqual(event.fee_amount, 0)
+        self.assertEqual(event.account_title, "")
+        self.assertFalse(event.is_paid)
+
+
+
+class PageTests(BaseTest):
+    def test_event_detail_page(self):
+        r = self.client.get(f"/events/{self.event.id}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Test")
+
+    def test_my_registrations_page(self):
+        Registration.objects.create(event=self.event, student=self.stu)
+        self.client.force_login(self.stu)
+        r = self.client.get("/my-registrations/")
+        self.assertContains(r, "Test")
+
+    def test_organizer_events_blocks_students(self):
+        self.client.force_login(self.stu)
+        self.assertEqual(self.client.get("/organizer/events/").status_code, 403)
+        self.client.force_login(self.org)
+        self.assertContains(self.client.get("/organizer/events/"), "Test")
