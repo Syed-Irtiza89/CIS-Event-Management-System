@@ -10,6 +10,10 @@ class EventForm(forms.ModelForm):
 
     def clean_start_datetime(self):
         start = self.cleaned_data["start_datetime"]
+        old = self.instance.start_datetime if self.instance.pk else None
+        # editing without changing the start time is fine, even if it already started
+        if old and old.replace(second=0, microsecond=0) == start.replace(second=0, microsecond=0):
+            return start
         if start <= timezone.now():
             raise forms.ValidationError("Start time must be in the future.")
         return start

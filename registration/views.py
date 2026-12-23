@@ -4,7 +4,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
-
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from events.models import Event, Registration
 from .forms import EventForm
 from .permissions import organizer_required
@@ -42,30 +42,32 @@ def cancel(request, event_id):
     return redirect("event_detail", event_id=event.id)
 
 @organizer_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def create_event(request):
-    form = EventForm(request.POST)
-    if form.is_valid():
+    form = EventForm(request.POST) if request.method == "POST" else EventForm()
+    if request.method == "POST" and form.is_valid():
         event = form.save(commit=False)
         event.organizer = request.user
         event.save()
-        return HttpResponse(f"Event created: {event.id} {event.title}", content_type="text/plain")
-    return JsonResponse(form.errors.get_json_data(), status=400)
-def _not_your_event(request, event):
-    return event.organizer_id != request.user.id
+        messages.success(request, "Event created: " + event.title)
+        return redirect("organizer_events")
+    status = 400 if request.method == "POST" else 200
+    return render(request, "registration/event_form.html", {"form": form, "mode": "Create"}, status=status)
 
 
 @organizer_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def edit_event(request, event_id):
     event = get_object_or_404(Event, id=event_id)
     if _not_your_event(request, event):
         return HttpResponse("You can only edit your own events.", status=403, content_type="text/plain")
-    form = EventForm(request.POST, instance=event)
-    if form.is_valid():
+    form = EventForm(request.POST, instance=event) if request.method == "POST" else EventForm(instance=event)
+    if request.method == "POST" and form.is_valid():
         form.save()
-        return HttpResponse("Event updated: " + event.title, content_type="text/plain")
-    return JsonResponse(form.errors.get_json_data(), status=400)
+        messages.success(request, "Event updated: " + event.title)
+        return redirect("organizer_events")
+    status = 400 if request.method == "POST" else 200
+    return render(request, "registration/event_form.html", {"form": form, "mode": "Edit"}, status=status)
 
 
 @organizer_required
@@ -75,12 +77,32 @@ def cancel_event(request, event_id):
     if _not_your_event(request, event):
         return HttpResponse("You can only cancel your own events.", status=403, content_type="text/plain")
     if event.status == Event.STATUS_CANCELLED:
-        return HttpResponse("Event is already cancelled.", status=400, content_type="text/plain")
-    if event.status == Event.STATUS_COMPLETED:
-        return HttpResponse("A completed event can't be cancelled.", status=400, content_type="text/plain")
-    event.status = Event.STATUS_CANCELLED
-    event.save()
-    return HttpResponse("Event cancelled: " + event.title, content_type="text/plain")
+        messages.error(request, "Event is already cancelled.")
+    elif event.status == Event.STATUS_COMPLETED:
+        messages.error(request, "A completed event can't be cancelled.")
+    else:
+        event.status = Event.STATUS_CANCELLED
+        event.save()
+        messages.success(request, "Event cancelled: " + event.title)
+    return redirect("organizer_events")
+
+
+@organizer_required
+@require_POST
+def delete_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only delete your own events.", status=403, content_type="text/plain")
+    title = event.title
+    event.delete()
+    messages.success(request, "Event deleted: " + title)
+    return redirect("organizer_events")
+def _not_your_event(request, event):
+    return event.organizer_id != request.user.id
+
+
+
+
 
 
 @organizer_required
@@ -99,15 +121,6 @@ def participants(request, event_id):
         for r in event.registrations.select_related("student")
     ]
     return JsonResponse({"event": event.title, "count": len(people), "participants": people})
-@organizer_required
-@require_POST
-def delete_event(request, event_id):
-    event = get_object_or_404(Event, id=event_id)
-    if _not_your_event(request, event):
-        return HttpResponse("You can only delete your own events.", status=403, content_type="text/plain")
-    title = event.title
-    event.delete()
-    return HttpResponse("Event deleted: " + title, content_type="text/plain")
 
 @organizer_required
 @require_GET

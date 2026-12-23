@@ -1,8 +1,14 @@
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
 <h1>My events</h1>
+<a href="{% url 'create_event' %}">Create event</a>
 <ul>
 {% for e in events %}
   <li>{{ e.title }} - {{ e.registered_count }}/{{ e.capacity }} ({{ e.status }})
-      <a href="{% url 'participants' e.id %}">Participants</a></li>
+    <a href="{% url 'edit_event' e.id %}">Edit</a>
+    <a href="{% url 'participants' e.id %}">Participants</a>
+    <form method="post" action="{% url 'cancel_event' e.id %}" style="display:inline">{% csrf_token %}<button>Cancel event</button></form>
+    <form method="post" action="{% url 'delete_event' e.id %}" style="display:inline">{% csrf_token %}<button>Delete</button></form>
+  </li>
 {% empty %}
   <li>No events yet.</li>
 {% endfor %}

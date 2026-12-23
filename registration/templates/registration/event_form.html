@@ -1,0 +1,7 @@
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<h1>{{ mode }} event</h1>
+<form method="post">{% csrf_token %}
+  {{ form.as_p }}
+  <button>Save</button>
+</form>
+<a href="{% url 'organizer_events' %}">Back</a>

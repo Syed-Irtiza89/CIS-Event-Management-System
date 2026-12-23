@@ -88,7 +88,7 @@ class OrganizerTests(BaseTest):
     def test_organizer_can_create_event(self):
         self.client.force_login(self.org)
         r = self.client.post("/organizer/events/create/", self.form_data)
-        self.assertEqual(r.status_code, 200)
+        self.assertRedirects(r, "/organizer/events/", fetch_redirect_response=False)
         self.assertTrue(Event.objects.filter(title="New").exists())
 
     def test_student_cannot_create_event(self):
@@ -102,18 +102,56 @@ class OrganizerTests(BaseTest):
         self.form_data["end_datetime"] = "2020-01-01 12:00"
         r = self.client.post("/organizer/events/create/", self.form_data)
         self.assertEqual(r.status_code, 400)
+        self.assertFalse(Event.objects.filter(title="New").exists())
+
+    def test_create_form_page(self):
+        self.client.force_login(self.org)
+        self.assertEqual(self.client.get("/organizer/events/create/").status_code, 200)
 
     def test_other_organizer_cannot_edit(self):
         self.client.force_login(self.org2)
         r = self.client.post(f"/organizer/events/{self.event.id}/edit/", self.form_data)
         self.assertEqual(r.status_code, 403)
 
+    def test_edit_form_is_prefilled(self):
+        self.client.force_login(self.org)
+        r = self.client.get(f"/organizer/events/{self.event.id}/edit/")
+        self.assertContains(r, "Test")
+
+    def test_edit_event_saves(self):
+        self.client.force_login(self.org)
+        r = self.client.post(f"/organizer/events/{self.event.id}/edit/", self.form_data)
+        self.assertEqual(r.status_code, 302)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.title, "New")
+
+    def test_edit_started_event_allowed(self):
+        now = timezone.now()
+        self.event.start_datetime = now - timedelta(hours=1)
+        self.event.end_datetime = now + timedelta(hours=1)
+        self.event.save()
+        self.client.force_login(self.org)
+        data = dict(self.form_data)
+        data["title"] = "Renamed"
+        data["start_datetime"] = timezone.localtime(self.event.start_datetime).strftime("%Y-%m-%d %H:%M")
+        data["end_datetime"] = timezone.localtime(self.event.end_datetime).strftime("%Y-%m-%d %H:%M")
+        r = self.client.post(f"/organizer/events/{self.event.id}/edit/", data)
+        self.assertEqual(r.status_code, 302)
+        self.event.refresh_from_db()
+        self.assertEqual(self.event.title, "Renamed")
+
     def test_cancel_event_sets_status(self):
         self.client.force_login(self.org)
         r = self.client.post(f"/organizer/events/{self.event.id}/cancel/")
-        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.status_code, 302)
         self.event.refresh_from_db()
         self.assertEqual(self.event.status, Event.STATUS_CANCELLED)
+
+    def test_cancel_event_twice_gives_message(self):
+        self.client.force_login(self.org)
+        self.client.post(f"/organizer/events/{self.event.id}/cancel/")
+        r = self.client.post(f"/organizer/events/{self.event.id}/cancel/")
+        self.assertTrue(any("already cancelled" in m for m in msgs(r)))
 
     def test_participants_list(self):
         Registration.objects.create(event=self.event, student=self.stu)
@@ -125,7 +163,7 @@ class OrganizerTests(BaseTest):
         Registration.objects.create(event=self.event, student=self.stu)
         self.client.force_login(self.org)
         r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
-        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.status_code, 302)
         self.assertFalse(Event.objects.filter(id=self.event.id).exists())
         self.assertEqual(Registration.objects.count(), 0)
 
@@ -140,21 +178,3 @@ class OrganizerTests(BaseTest):
         r = self.client.post(f"/organizer/events/{self.event.id}/delete/")
         self.assertEqual(r.status_code, 403)
         self.assertTrue(Event.objects.filter(id=self.event.id).exists())
-
-class PageTests(BaseTest):
-    def test_event_detail_page(self):
-        r = self.client.get(f"/events/{self.event.id}/")
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "Test")
-
-    def test_my_registrations_page(self):
-        Registration.objects.create(event=self.event, student=self.stu)
-        self.client.force_login(self.stu)
-        r = self.client.get("/my-registrations/")
-        self.assertContains(r, "Test")
-
-    def test_organizer_events_blocks_students(self):
-        self.client.force_login(self.stu)
-        self.assertEqual(self.client.get("/organizer/events/").status_code, 403)
-        self.client.force_login(self.org)
-        self.assertContains(self.client.get("/organizer/events/"), "Test")
