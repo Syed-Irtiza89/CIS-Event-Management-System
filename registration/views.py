@@ -17,16 +17,23 @@ def event_list(request):
     return HttpResponse("\n".join(lines) or "No upcoming events", content_type="text/plain")
 
 @login_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def register(request, event_id):
     event = get_object_or_404(Event, id=event_id)
-    try:
-        register_for_event(request.user, event)
-    except ValidationError as e:
-        messages.error(request, " ".join(e.messages))
-    else:
-        messages.success(request, "You are registered for " + event.title + ".")
-    return redirect("event_detail", event_id=event.id)
+    if request.method == "POST":
+        try:
+            register_for_event(request.user, event, request.POST, request.FILES)
+        except ValidationError as e:
+            for text in e.messages:
+                messages.error(request, text)
+        else:
+            messages.success(request, "You are registered for " + event.title + ".")
+            return redirect("event_detail", event_id=event.id)
+    return render(request, "registration/register.html", {
+        "event": event,
+        "form": request.POST if request.method == "POST" else {},
+        "team_sizes": range(event.team_min_size, event.team_max_size + 1),
+    })
 
 
 @login_required
