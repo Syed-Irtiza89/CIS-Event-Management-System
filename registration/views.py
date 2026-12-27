@@ -129,7 +129,14 @@ def participants(request, event_id):
             "username": r.student.username,
             "name": r.student.get_full_name(),
             "email": r.student.email,
-            "registered_at": r.registered_at.isoformat(),
+            "registered_at": r.registered_at.isoformat(),            
+            "registration_id": r.id,
+            "team_name": r.team_name,
+            "team_size": r.team_size,
+            "total_fee": r.total_fee,
+            "payment_status": r.payment_status,
+            "transaction_id": r.transaction_id,
+            "payment_proof_url": r.payment_proof.url if r.payment_proof else "",
         }
         for r in event.registrations.select_related("student")
     ]
@@ -158,3 +165,20 @@ def event_detail(request, event_id):
 def my_registrations(request):
     registrations = Registration.objects.filter(student=request.user).select_related("event")
     return render(request, "registration/my_registrations.html", {"registrations": registrations})
+
+@organizer_required
+@require_POST
+def registration_review(request, registration_id):
+    reg = get_object_or_404(Registration.objects.select_related("event", "student"), id=registration_id)
+    if _not_your_event(request, reg.event):
+        return HttpResponse("You can only review payments for your own events.", status=403, content_type="text/plain")
+    action = request.POST.get("action")
+    if action not in ("verify", "reject"):
+        messages.error(request, "Choose verify or reject.")
+    elif reg.payment_status == "free":
+        messages.error(request, "This registration is free, so there is no payment to review.")
+    else:
+        reg.payment_status = "verified" if action == "verify" else "rejected"
+        reg.save(update_fields=["payment_status"])
+        messages.success(request, "Payment " + reg.payment_status + " for " + reg.student.username + ".")
+    return redirect("organizer_events")
