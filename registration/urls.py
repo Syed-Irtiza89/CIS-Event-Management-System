@@ -14,4 +14,6 @@ urlpatterns = [
     path("my-registrations/", views.my_registrations, name="my_registrations"),
     path("organizer/events/", views.organizer_events, name="organizer_events"),
     path("organizer/registrations/<int:registration_id>/review/", views.registration_review, name="registration_review"),
+    path("organizer/events/<int:event_id>/export/", views.participants_export, name="participants_export"),
+    path("organizer/events/<int:event_id>/duplicate/", views.duplicate_event, name="duplicate_event"),
 ]

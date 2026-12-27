@@ -1,3 +1,4 @@
+import csv
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
@@ -5,11 +6,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
-from events.models import Event, Registration
+from events.models import Event, Registration, ScheduleItem, Speaker, TeamFee, TeamMember
 from .forms import EventForm
 from .permissions import organizer_required
 from .services import cancel_registration, register_for_event
 from django.contrib import messages
+from datetime import timedelta
+from django.db import transaction
 
 def event_list(request):
     events = Event.objects.filter(status="upcoming", start_datetime__gt=timezone.now())
@@ -182,3 +185,79 @@ def registration_review(request, registration_id):
         reg.save(update_fields=["payment_status"])
         messages.success(request, "Payment " + reg.payment_status + " for " + reg.student.username + ".")
     return redirect("organizer_events")
+
+def _csv_safe(value):
+    # stop Excel from running a name like "=SUM(...)" as a formula
+    value = "" if value is None else str(value)
+    if value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
+@organizer_required
+@require_GET
+def participants_export(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only export your own events' participants.", status=403, content_type="text/plain")
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="event-' + str(event.id) + '-participants.csv"'
+    response["Cache-Control"] = "no-store"
+    writer = csv.writer(response)
+    writer.writerow([
+        "Registration ID", "Username", "Team name", "Team size", "Role", "Name", "Phone", "CNIC", "Email",
+        "Total fee", "Payment status", "Transaction ID", "Registered at",
+    ])
+    members = (
+        TeamMember.objects.filter(registration__event=event)
+        .select_related("registration", "registration__student")
+        .order_by("registration__registered_at", "registration_id", "-is_leader", "id")
+    )
+    for m in members:
+        r = m.registration
+        writer.writerow([_csv_safe(v) for v in [
+            r.id, r.student.username, r.team_name, r.team_size,
+            "Leader" if m.is_leader else "Member",
+            m.name, m.phone, m.cnic, m.email,
+            r.total_fee, r.payment_status, r.transaction_id,
+            r.registered_at.strftime("%Y-%m-%d %H:%M"),
+        ]])
+    return response
+
+@organizer_required
+@require_POST
+def duplicate_event(request, event_id):
+    event = get_object_or_404(Event, id=event_id)
+    if _not_your_event(request, event):
+        return HttpResponse("You can only duplicate your own events.", status=403, content_type="text/plain")
+
+    # if the old dates are in the past, move the copy forward in whole weeks
+    shift = timedelta(0)
+    now = timezone.now()
+    if event.start_datetime <= now:
+        weeks = (now - event.start_datetime).days // 7 + 1
+        shift = timedelta(weeks=weeks)
+
+    with transaction.atomic():
+        copy = Event.objects.get(pk=event.pk)
+        copy.pk = None
+        copy.id = None
+        copy.title = "Copy of " + event.title
+        copy.status = Event.STATUS_UPCOMING
+        copy.start_datetime = event.start_datetime + shift
+        copy.end_datetime = event.end_datetime + shift
+        if event.registration_deadline:
+            copy.registration_deadline = event.registration_deadline + shift
+        copy.save()
+        TeamFee.objects.bulk_create([
+            TeamFee(event=copy, size=t.size, amount=t.amount) for t in event.team_fees.all()
+        ])
+        Speaker.objects.bulk_create([
+            Speaker(event=copy, name=x.name, title=x.title, bio=x.bio, photo=x.photo) for x in event.speakers.all()
+        ])
+        ScheduleItem.objects.bulk_create([
+            ScheduleItem(event=copy, start=x.start, end=x.end, title=x.title, description=x.description)
+            for x in event.schedule.all()
+        ])
+    messages.success(request, "Event duplicated. Check the dates and details before sharing it.")
+    return redirect("edit_event", event_id=copy.id)
