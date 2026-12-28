@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create New · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <script>window.tailwind=window.tailwind||{};tailwind.config={prefix:'tw-',corePlugins:{preflight:false}}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="static/events/css/theme.css">
+  <link rel="icon" type="image/png" href="static/events/img/favicon.png">
+  <link rel="apple-touch-icon" href="static/events/img/favicon.png">
+  
+</head>
+<body class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<g id="ic-defs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></g></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></g></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 9l-3 3 3 3"/></g></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></g></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></g></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></g></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+</defs>
+</svg>
+
+
+<div class="shell" id="shell">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <button type="button" id="brandToggle" class="brand" aria-label="Collapse or expand sidebar" aria-expanded="true" title="Collapse or expand sidebar">
+      <img src="static/events/img/student-cis-logo-centered.png" alt="CIS Community logo" width="44" height="44">
+      <span class="brand-text"><b>CIS Community</b><small>Organizer Console</small></span>
+    </button>
+    <div class="nav-label">Management</div>
+    <nav class="nav-list">
+      <a class="nav-item " href="dashboard.html"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+      <a class="nav-item " href="events.html"><svg><use href="#i-calendar"/></svg><span>Events</span></a>
+      <a class="nav-item " href="competitions.html"><svg><use href="#i-trophy"/></svg><span>Competitions</span></a>
+      <a class="nav-item active" href="create.html"><svg><use href="#i-plus"/></svg><span>Create New</span></a>
+      <a class="nav-item " href="participants.html"><svg><use href="#i-users"/></svg><span>Participants</span></a>
+    </nav>
+    <div class="side-user">
+      <span class="avatar">AK</span>
+      <div class="who"><b>Ahmed Khan</b><em>Organizer</em></div>
+      <a class="logout" href="login.html" aria-label="Sign out" title="Sign out"><svg><use href="#i-logout"/></svg></a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu-btn" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      <div class="top-title"><small>Organizer workspace</small><h1>Create New</h1></div>
+      <form class="top-search" role="search" action="#" method="get">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" name="q" placeholder="Search activities..." aria-label="Search activities" value="">
+      </form>
+      <a class="student-link" href="student-home.html">Student site <svg><use href="#i-ext"/></svg></a>
+      <span class="avatar avatar-lg" title="Ahmed Khan">AK</span>
+    </header>
+    <main class="content" id="content">
+      
+<a class="back-link" href="events.html"><svg><use href="#i-chev-l"/></svg>Back to management</a>
+
+<section class="studio-hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <small>Activity studio</small>
+  <h2>Create New Event / Activity</h2>
+  <p>Publish an event or competition for the CIS community.</p>
+</section>
+
+<form id="activityForm" method="post" enctype="multipart/form-data" novalidate
+      data-event-cats='Bootcamp|Workshop|Conference|Seminar' data-comp-cats='Hackathon|Coding Competition' data-speaker-cats='Seminar|Conference'>
+  <input type="hidden" name="csrfmiddlewaretoken" value="z3gNPNRs8Cz9dzMGKCLUwsjcAqrDBkf7kU6Xs3G3gWV9Gr1cfrj9aPeOaKMZcBlh">
+  
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+
+      <!-- 1 Type & category -->
+      <section class="card-x form-card">
+        <div class="step"><span class="step-n">1</span><div><h3 class="fc-title">Type &amp; category</h3><p class="muted">Choose how this activity should be listed.</p></div></div>
+        <div class="seg-big" role="radiogroup" aria-label="Type">
+          <label><input type="radio" name="type" value="Event" ><span><svg><use href="#i-calendar"/></svg>Event</span></label>
+          <label><input type="radio" name="type" value="Competition" checked><span><svg><use href="#i-trophy"/></svg>Competition</span></label>
+        </div>
+        <label class="lbl" for="f_category">Category <i>*</i></label>
+        <select class="inp " id="f_category" name="category" data-selected="Hackathon">
+          <option selected>Hackathon</option><option >Coding Competition</option>
+          
+        </select>
+        
+      </section>
+
+      <!-- 2 Details -->
+      <section class="card-x form-card">
+        <div class="step"><span class="step-n">2</span><div><h3 class="fc-title">Details</h3><p class="muted">Tell students what makes it worth attending.</p></div></div>
+        <label class="lbl" for="f_title">Title <i>*</i></label>
+        <input class="inp " id="f_title" name="title" maxlength="120" placeholder="e.g. FutureTech Conference" value="">
+        
+        <label class="lbl" for="f_short">Short description</label>
+        <input class="inp" id="f_short" name="short_description" maxlength="160" placeholder="One sentence students see on the card" value="">
+        <label class="lbl" for="f_desc">Full description</label>
+        <textarea class="inp" id="f_desc" name="description" rows="3" placeholder="What will students learn or build?"></textarea>
+        <div class="row g-3">
+          <div class="col-md-8"><label class="lbl" for="f_venue">Venue <i>*</i></label>
+            <input class="inp " id="f_venue" name="venue" placeholder="e.g. Lab 3" value=""></div>
+          <div class="col-md-4"><label class="lbl" for="f_cap">Capacity <i>*</i></label>
+            <input class="inp " id="f_cap" name="capacity" type="number" min="1" value="40"></div>
+          <div class="col-md-4"><label class="lbl" for="f_start">Starts <i>*</i></label>
+            <input class="inp " id="f_start" name="start_datetime" type="datetime-local" value=""></div>
+          <div class="col-md-4"><label class="lbl" for="f_end">Ends <i>*</i></label>
+            <input class="inp " id="f_end" name="end_datetime" type="datetime-local" value=""></div>
+          <div class="col-md-4"><label class="lbl" for="f_dl">Registration deadline <i>*</i></label>
+            <input class="inp " id="f_dl" name="registration_deadline" type="datetime-local" value=""></div>
+        </div>
+        <div class="row g-3 mt-0">
+          <div class="col-md-6"><label class="lbl">Card image</label>
+            <label class="drop"><svg><use href="#i-image"/></svg><span id="cardName">Click to add a card image</span><input type="file" name="card_image" id="f_card" accept="image/*"></label>
+            </div>
+          <div class="col-md-6"><label class="lbl">Banner image</label>
+            <label class="drop"><svg><use href="#i-image"/></svg><span id="banName">Click to add a banner image</span><input type="file" name="banner_image" id="f_ban" accept="image/*"></label>
+            </div>
+        </div>
+      </section>
+
+      <!-- 3 Speakers: only for Seminar / Conference -->
+      <section class="card-x form-card" id="speakerCard" hidden>
+        <div class="step"><span class="step-n">3</span><div><h3 class="fc-title">Speakers</h3><p class="muted">Who is presenting at this <span id="speakerKind">seminar</span>?</p></div></div>
+        <div id="speakerList">
+          
+        </div>
+        <button type="button" class="pill-btn dark" id="addSpeaker"><svg><use href="#i-plus"/></svg>Add another speaker</button>
+      </section>
+
+      <!-- 4 Registration fee: every type -->
+      <section class="card-x form-card" id="feeCard">
+        <div class="step"><span class="step-n" id="feeStep">3</span><div><h3 class="fc-title" id="feeTitle">Registration fee</h3><p class="muted" id="feeSub">Is this activity free or paid?</p></div></div>
+        <div id="partBox" class="part-box" hidden>
+          <label class="check"><input type="checkbox" name="allow_individual" id="allowInd" checked> Allow individual participants</label>
+          <label class="check"><input type="checkbox" name="allow_teams" id="allowTeams"> Allow groups / teams</label>
+          <div class="row g-3" id="teamSizeBox" hidden>
+            <div class="col-6 col-md-4"><label class="lbl" for="f_tmin">Minimum team size</label>
+              <input class="inp" id="f_tmin" name="team_min" type="number" min="2" max="10" value="2"></div>
+            <div class="col-6 col-md-4"><label class="lbl" for="f_tmax">Maximum team size</label>
+              <input class="inp" id="f_tmax" name="team_max" type="number" min="2" max="10" value="4"></div>
+          </div>
+          <p class="form-err" id="partErr" role="alert" hidden></p>
+          <p class="hint-note"><svg><use href="#i-users"/></svg>Every member will be asked for name, contact number, CNIC and email, and the team for a team name.</p>
+        </div>
+        <div class="seg-big" role="radiogroup" aria-label="Fee">
+          <label><input type="radio" name="fee_mode" value="free" checked><span>Free</span></label>
+          <label><input type="radio" name="fee_mode" value="paid" ><span><svg><use href="#i-wallet"/></svg>Paid</span></label>
+        </div>
+        <p class="free-note" id="freeNote">No payment needed. Students register directly.</p>
+        <div id="paidBox" hidden>
+          <div class="row g-3">
+            <div class="col-md-4" id="feeSingle"><label class="lbl" for="f_fee">Fee amount <i>*</i></label>
+              <div class="prefix"><span>PKR</span><input class="inp " id="f_fee" name="fee_amount" type="number" min="1" value=""></div></div>
+            <div class="col-md-4" id="feeInd" hidden><label class="lbl" for="f_indfee">Individual fee (PKR) <i>*</i></label>
+              <div class="prefix"><span>PKR</span><input class="inp " id="f_indfee" name="individual_fee" type="number" min="1" value=""></div></div>
+            <div class="col-md-4"><label class="lbl" for="f_method">Payment method</label>
+              <select class="inp" id="f_method" name="payment_method">
+                <option selected>Bank transfer</option>
+                <option >JazzCash</option>
+                <option >Easypaisa</option></select></div>
+            <div class="col-12" id="feeTeams" hidden><label class="lbl">Team fees <i>*</i> <small class="opt">total for the whole team</small></label>
+              <div class="fee-rows" id="feeRows"></div></div>
+            <div class="col-md-6"><label class="lbl" for="f_acctitle">Account title <i>*</i></label>
+              <input class="inp " id="f_acctitle" name="account_title" value="" placeholder="e.g. CIS Community NEDUET"></div>
+            <div class="col-md-6"><label class="lbl" for="f_accnum">Account number / IBAN <i>*</i></label>
+              <input class="inp " id="f_accnum" name="account_number" value="" placeholder="PK00 BANK 0000 0000 0000 0000"></div>
+            <div class="col-md-6"><label class="lbl" for="f_bank">Bank or wallet name <i>*</i></label>
+              <input class="inp " id="f_bank" name="bank_name" value="" placeholder="e.g. Meezan Bank"></div>
+            <div class="col-md-6"><label class="lbl" for="f_instr">Payment instructions</label>
+              <input class="inp" id="f_instr" name="payment_instructions" value="" placeholder="Optional note for students"></div>
+          </div>
+          <p class="hint-note"><svg><use href="#i-wallet"/></svg>Students will upload a payment screenshot when they register. You verify it under Participants.</p>
+        </div>
+      </section>
+
+      <!-- Optional schedule -->
+      <section class="card-x form-card">
+        <div class="step"><span class="step-n" id="schedStep">4</span><div><h3 class="fc-title">Schedule <small class="opt">optional</small></h3><p class="muted">Add a timeline students can follow on the day.</p></div></div>
+        <label class="check"><input type="checkbox" id="schedSwitch" > Add an event schedule</label>
+        <div id="schedBox" hidden>
+          <div id="schedList">
+            
+          </div>
+          <button type="button" class="pill-btn dark" id="addRow"><svg><use href="#i-plus"/></svg>Add row</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live preview -->
+    <div class="col-xl-4">
+      <aside class="preview-wrap" aria-label="Live preview">
+        <small class="kicker">Live preview</small>
+        <h3 class="fc-title">Student experience</h3>
+        <article class="pv-card">
+          <div class="pv-img" id="pvImg"><span class="pv-chip" id="pvType"><svg><use href="#i-calendar"/></svg>Event</span><span class="pv-fee" id="pvFee">Free</span></div>
+          <div class="pv-body">
+            <div class="chips"><span class="chip chip-cyan">Upcoming</span><span class="pv-cat" id="pvCat">Workshop</span></div>
+            <h4 id="pvTitle">Your activity title</h4>
+            <p id="pvShort">A short summary will help students understand what to expect.</p>
+            <div class="pv-opts" id="pvOpts" hidden></div>
+            <p class="pv-speaker" id="pvSpeaker" hidden><svg><use href="#i-mic"/></svg><span></span></p>
+            <hr>
+            <ul class="pv-meta">
+              <li><svg><use href="#i-calendar"/></svg><span id="pvDate">Date and time</span></li>
+              <li><svg><use href="#i-pin"/></svg><span id="pvVenue">Venue</span></li>
+              <li><svg><use href="#i-users"/></svg><span id="pvSeats">Seats</span></li>
+              <li><svg><use href="#i-clock"/></svg><span id="pvDl">Registration deadline</span></li>
+              <li id="pvPay" hidden><svg><use href="#i-wallet"/></svg><span></span></li>
+            </ul>
+          </div>
+        </article>
+      </aside>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <a class="btn-line" href="events.html">Cancel</a>
+    <button type="submit" class="btn-gold"><svg><use href="#i-check"/></svg>Publish activity</button>
+  </div>
+</form>
+
+<template id="tplSpeaker">
+  <div class="repeat" data-row>
+    <button type="button" class="rm" aria-label="Remove speaker" data-remove><svg><use href="#i-x"/></svg></button>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="lbl">Speaker name <i>*</i></label><input class="inp" name="speaker_name" placeholder="e.g. Dr. Sana Rahman"></div>
+      <div class="col-md-6"><label class="lbl">Designation / organisation</label><input class="inp" name="speaker_title" placeholder="e.g. AI Researcher, NED University"></div>
+      <div class="col-12"><label class="lbl">Short bio</label><textarea class="inp" name="speaker_bio" rows="2"></textarea></div>
+      <div class="col-12"><label class="drop sm"><svg><use href="#i-image"/></svg><span>Speaker photo (optional)</span><input type="file" name="speaker_photo" accept="image/*"></label></div>
+    </div>
+  </div>
+</template>
+<template id="tplRow">
+  <div class="repeat slim" data-row>
+    <button type="button" class="rm" aria-label="Remove row" data-remove><svg><use href="#i-x"/></svg></button>
+    <div class="row g-2">
+      <div class="col-6 col-md-2"><input class="inp" type="time" name="sch_start" aria-label="Start time"></div>
+      <div class="col-6 col-md-2"><input class="inp" type="time" name="sch_end" aria-label="End time"></div>
+      <div class="col-md-3"><input class="inp" name="sch_title" placeholder="Session title" aria-label="Session title"></div>
+      <div class="col-md-5"><input class="inp" name="sch_desc" placeholder="Short description" aria-label="Description"></div>
+    </div>
+  </div>
+</template>
+
+    </main>
+  </div>
+</div>
+
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:2000">
+  
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content cis-modal">
+    <div class="modal-body p-4">
+      <h2 id="confirmTitle" class="h5 fw-bold mb-2">Are you sure?</h2>
+      <p class="mb-4 text-muted" id="confirmText"></p>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn-line" data-bs-dismiss="modal">Keep it</button>
+        <button type="button" class="btn-danger-pill" id="confirmYes">Yes, continue</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="static/events/js/manage.js"></script>
+
+</body>
+</html>

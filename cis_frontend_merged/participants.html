@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Participants · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <script>window.tailwind=window.tailwind||{};tailwind.config={prefix:'tw-',corePlugins:{preflight:false}}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="static/events/css/theme.css">
+  <link rel="icon" type="image/png" href="static/events/img/favicon.png">
+  <link rel="apple-touch-icon" href="static/events/img/favicon.png">
+  
+</head>
+<body class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<g id="ic-defs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></g></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></g></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 9l-3 3 3 3"/></g></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></g></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></g></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></g></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+</defs>
+</svg>
+
+
+<div class="shell" id="shell">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <button type="button" id="brandToggle" class="brand" aria-label="Collapse or expand sidebar" aria-expanded="true" title="Collapse or expand sidebar">
+      <img src="static/events/img/student-cis-logo-centered.png" alt="CIS Community logo" width="44" height="44">
+      <span class="brand-text"><b>CIS Community</b><small>Organizer Console</small></span>
+    </button>
+    <div class="nav-label">Management</div>
+    <nav class="nav-list">
+      <a class="nav-item " href="dashboard.html"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+      <a class="nav-item " href="events.html"><svg><use href="#i-calendar"/></svg><span>Events</span></a>
+      <a class="nav-item " href="competitions.html"><svg><use href="#i-trophy"/></svg><span>Competitions</span></a>
+      <a class="nav-item " href="create.html"><svg><use href="#i-plus"/></svg><span>Create New</span></a>
+      <a class="nav-item active" href="participants.html"><svg><use href="#i-users"/></svg><span>Participants</span></a>
+    </nav>
+    <div class="side-user">
+      <span class="avatar">AK</span>
+      <div class="who"><b>Ahmed Khan</b><em>Organizer</em></div>
+      <a class="logout" href="login.html" aria-label="Sign out" title="Sign out"><svg><use href="#i-logout"/></svg></a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu-btn" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      <div class="top-title"><small>Organizer workspace</small><h1>Participants</h1></div>
+      <form class="top-search" role="search" action="#" method="get">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" name="q" placeholder="Search activities..." aria-label="Search activities" value="">
+      </form>
+      <a class="student-link" href="student-home.html">Student site <svg><use href="#i-ext"/></svg></a>
+      <span class="avatar avatar-lg" title="Ahmed Khan">AK</span>
+    </header>
+    <main class="content" id="content">
+      
+<div class="page-head">
+  <div>
+    <small class="kicker">Registrations</small>
+    <h2 class="page-h">Participants</h2>
+    <p class="muted">Review each team, see its members and check payment screenshots.</p>
+  </div>
+  <button type="button" class="pill-btn dark" id="exportCsv"><svg><use href="#i-download"/></svg>Export CSV</button>
+</div>
+
+
+<div class="filters">
+  <label class="select-box"><span>Activity</span>
+    <select id="pickEvent" aria-label="Choose activity" data-base="/manage/participants/">
+      <option value="" >Intro to Git &amp; GitHub</option><option value="" selected>CIS Hackathon 2026</option><option value="" >AI Seminar: Beyond the Hype</option><option value="" >CodeSprint Karachi</option><option value="" >Build for the Web</option><option value="" >Cloud Computing Bootcamp</option><option value="" >FutureTech Campus Forum</option>
+    </select></label>
+  <label class="search-box"><svg><use href="#i-search"/></svg><input type="search" id="pSearch" placeholder="Search team or member..." aria-label="Search participants"></label>
+  
+  <div class="status-chips" role="group" aria-label="Payment">
+    <button class="sc on" type="button" data-pay="">All</button>
+    <button class="sc" type="button" data-pay="pending">Pending</button>
+    <button class="sc" type="button" data-pay="verified">Verified</button>
+    <button class="sc" type="button" data-pay="rejected">Rejected</button>
+  </div>
+  
+</div>
+
+<div class="mini-stats">
+  <div><b>120</b><span>Registered</span></div>
+  <div><b>0</b><span>Seats left</span></div>
+  <div><b>4</b><span>Payments verified</span></div><div class="warn"><b>3</b><span>Awaiting review</span></div>
+</div>
+
+<section class="card-x">
+  <div class="tw">
+  <table class="tbl" id="pTable">
+    <thead><tr><th>Team</th><th>Size</th><th>Total fee</th><th>Registered</th><th>Payment</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      <tr data-pay="verified" data-search="team alpha amina yusuf hamza ali ayesha khan bilal ahmed">
+        <td><div class="ps"><span class="av-sq">TA</span><div class="team-cell"><b>Team Alpha</b><em>Leader: Amina Yusuf · <span class="mono-sm">*****-*******-0</span></em></div></div></td>
+        <td>4 members</td>
+        <td><b>PKR 1,800</b></td>
+        <td>20 Dec, 11:48 AM</td>
+        <td><span class="chip pay-verified">Verified</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="1"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Team Alpha" data-txn="TXN4200310" data-amount="PKR 1,800" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Team Alpha? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="verified" data-search="team pixel mahnoor zafar usman tariq iqra saleem">
+        <td><div class="ps"><span class="av-sq">TP</span><div class="team-cell"><b>Team Pixel</b><em>Leader: Mahnoor Zafar · <span class="mono-sm">*****-*******-1</span></em></div></div></td>
+        <td>3 members</td>
+        <td><b>PKR 1,400</b></td>
+        <td>20 Dec, 06:48 AM</td>
+        <td><span class="chip pay-verified">Verified</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="2"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Team Pixel" data-txn="TXN4200311" data-amount="PKR 1,400" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Team Pixel? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="pending" data-search="team nova danish raza sana malik">
+        <td><div class="ps"><span class="av-sq">TN</span><div class="team-cell"><b>Team Nova</b><em>Leader: Danish Raza · <span class="mono-sm">*****-*******-2</span></em></div></div></td>
+        <td>2 members</td>
+        <td><b>PKR 1,000</b></td>
+        <td>20 Dec, 01:48 AM</td>
+        <td><span class="chip pay-pending">Pending</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="3"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Team Nova" data-txn="TXN4200312" data-amount="PKR 1,000" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#"><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="verify"><button class="pill-btn ok sm" type="submit"><svg><use href="#i-check"/></svg>Verify</button></form>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Team Nova? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="pending" data-search="byte bandits faizan qureshi hira siddiqui zain abbas">
+        <td><div class="ps"><span class="av-sq">BB</span><div class="team-cell"><b>Byte Bandits</b><em>Leader: Faizan Qureshi · <span class="mono-sm">*****-*******-3</span></em></div></div></td>
+        <td>3 members</td>
+        <td><b>PKR 1,400</b></td>
+        <td>19 Dec, 08:48 PM</td>
+        <td><span class="chip pay-pending">Pending</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="4"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Byte Bandits" data-txn="TXN4200313" data-amount="PKR 1,400" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#"><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="verify"><button class="pill-btn ok sm" type="submit"><svg><use href="#i-check"/></svg>Verify</button></form>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Byte Bandits? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="rejected" data-search="null pointers maryam nadeem owais shaikh rabia anwar talha mehmood">
+        <td><div class="ps"><span class="av-sq">NP</span><div class="team-cell"><b>Null Pointers</b><em>Leader: Maryam Nadeem · <span class="mono-sm">*****-*******-4</span></em></div></div></td>
+        <td>4 members</td>
+        <td><b>PKR 1,800</b></td>
+        <td>19 Dec, 03:48 PM</td>
+        <td><span class="chip pay-rejected">Rejected</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="5"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Null Pointers" data-txn="TXN4200314" data-amount="PKR 1,800" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#"><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="verify"><button class="pill-btn ok sm" type="submit"><svg><use href="#i-check"/></svg>Verify</button></form>
+          
+        </td>
+      </tr>
+      <tr data-pay="verified" data-search="code crew laiba farooq saad hussain">
+        <td><div class="ps"><span class="av-sq">CC</span><div class="team-cell"><b>Code Crew</b><em>Leader: Laiba Farooq · <span class="mono-sm">*****-*******-5</span></em></div></div></td>
+        <td>2 members</td>
+        <td><b>PKR 1,000</b></td>
+        <td>19 Dec, 10:48 AM</td>
+        <td><span class="chip pay-verified">Verified</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="6"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Code Crew" data-txn="TXN4200315" data-amount="PKR 1,000" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Code Crew? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="verified" data-search="syntax squad nimra javed kashif iqbal areeba noor">
+        <td><div class="ps"><span class="av-sq">SS</span><div class="team-cell"><b>Syntax Squad</b><em>Leader: Nimra Javed · <span class="mono-sm">*****-*******-6</span></em></div></div></td>
+        <td>3 members</td>
+        <td><b>PKR 1,400</b></td>
+        <td>19 Dec, 05:48 AM</td>
+        <td><span class="chip pay-verified">Verified</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="7"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Syntax Squad" data-txn="TXN4200316" data-amount="PKR 1,400" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Syntax Squad? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="pending" data-search="debug dynamos hassan raza komal ansari">
+        <td><div class="ps"><span class="av-sq">DD</span><div class="team-cell"><b>Debug Dynamos</b><em>Leader: Hassan Raza · <span class="mono-sm">*****-*******-7</span></em></div></div></td>
+        <td>2 members</td>
+        <td><b>PKR 1,000</b></td>
+        <td>18 Dec, 09:12 PM</td>
+        <td><span class="chip pay-pending">Pending</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="8"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Debug Dynamos" data-txn="TXN4200317" data-amount="PKR 1,000" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#"><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="verify"><button class="pill-btn ok sm" type="submit"><svg><use href="#i-check"/></svg>Verify</button></form>
+          <form class="d-inline" method="post" action="#" data-confirm="Reject the payment from Debug Dynamos? They will need to upload a new screenshot."><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+        </td>
+      </tr>
+      <tr data-pay="rejected" data-search="stack overflowers adeel memon sidra bukhari junaid khan fatima zehra">
+        <td><div class="ps"><span class="av-sq">SO</span><div class="team-cell"><b>Stack Overflowers</b><em>Leader: Adeel Memon · <span class="mono-sm">*****-*******-8</span></em></div></div></td>
+        <td>4 members</td>
+        <td><b>PKR 1,800</b></td>
+        <td>18 Dec, 02:30 PM</td>
+        <td><span class="chip pay-rejected">Rejected</span></td>
+        <td class="text-end">
+          <button type="button" class="pill-btn dark sm" data-members="9"><svg><use href="#i-users"/></svg>Members</button>
+          <button type="button" class="pill-btn dark sm" data-proof data-name="Stack Overflowers" data-txn="TXN4200318" data-amount="PKR 1,800" data-img=""><svg><use href="#i-eye"/></svg>Proof</button>
+          <form class="d-inline" method="post" action="#"><input type="hidden" name="csrfmiddlewaretoken" value="NPM9a0tioktmXrM7lAYcqwV6D2MAhpHBsK4OnPbW19aqga7Yj3o5FHPkyBmwUPQj"><input type="hidden" name="action" value="verify"><button class="pill-btn ok sm" type="submit"><svg><use href="#i-check"/></svg>Verify</button></form>
+          
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="empty-line" id="pNone" hidden>No participants match.</p>
+</section>
+
+<div class="modal fade" id="proofModal" tabindex="-1" aria-labelledby="proofTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content cis-modal">
+    <div class="modal-body p-4">
+      <h2 class="h5 fw-bold" id="proofTitle">Payment proof</h2>
+      <p class="muted mb-3" id="proofMeta"></p>
+      <div class="proof" id="proofBox"></div>
+      <div class="d-flex justify-content-end mt-3"><button type="button" class="btn-line" data-bs-dismiss="modal">Close</button></div>
+    </div>
+  </div></div>
+</div>
+
+
+    </main>
+  </div>
+</div>
+
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:2000">
+  
+</div>
+
+<div class="modal fade" id="membersModal" tabindex="-1" aria-labelledby="membersTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content cis-modal">
+    <div class="modal-body p-4">
+      <h2 id="membersTitle" class="h5 fw-bold mb-1">Team members</h2>
+      <p class="muted small mb-3" id="membersMeta"></p>
+      <ul class="mem-list" id="membersList"></ul>
+      <p class="hint-note"><svg><use href="#i-warn"/></svg>CNIC numbers are sensitive. Do not share, copy or post them outside this console.</p>
+      <div class="text-end mt-3"><button type="button" class="btn-line" data-bs-dismiss="modal">Close</button></div>
+    </div>
+  </div></div>
+</div>
+<script type="application/json" id="regData">[{"id": 1, "team": "Team Alpha", "size": 4, "total": 1800, "pay": "verified", "when": "20 Dec, 11:48 AM", "txn": "TXN4200310", "members": [{"name": "Amina Yusuf", "phone": "0300-1000000", "cnic": "00000-1000000-0", "email": "amina.yusuf@neduet.edu.pk", "leader": true}, {"name": "Hamza Ali", "phone": "0311-1000911", "cnic": "00000-1000017-1", "email": "hamza.ali@neduet.edu.pk", "leader": false}, {"name": "Ayesha Khan", "phone": "0322-1001822", "cnic": "00000-1000034-2", "email": "ayesha.khan@neduet.edu.pk", "leader": false}, {"name": "Bilal Ahmed", "phone": "0333-1002733", "cnic": "00000-1000051-3", "email": "bilal.ahmed@neduet.edu.pk", "leader": false}]}, {"id": 2, "team": "Team Pixel", "size": 3, "total": 1400, "pay": "verified", "when": "20 Dec, 06:48 AM", "txn": "TXN4200311", "members": [{"name": "Mahnoor Zafar", "phone": "0331-1000137", "cnic": "00000-1000101-1", "email": "mahnoor.zafar@neduet.edu.pk", "leader": true}, {"name": "Usman Tariq", "phone": "0342-1001048", "cnic": "00000-1000118-2", "email": "usman.tariq@neduet.edu.pk", "leader": false}, {"name": "Iqra Saleem", "phone": "0303-1001959", "cnic": "00000-1000135-3", "email": "iqra.saleem@neduet.edu.pk", "leader": false}]}, {"id": 3, "team": "Team Nova", "size": 2, "total": 1000, "pay": "pending", "when": "20 Dec, 01:48 AM", "txn": "TXN4200312", "members": [{"name": "Danish Raza", "phone": "0312-1000274", "cnic": "00000-1000202-2", "email": "danish.raza@neduet.edu.pk", "leader": true}, {"name": "Sana Malik", "phone": "0323-1001185", "cnic": "00000-1000219-3", "email": "sana.malik@neduet.edu.pk", "leader": false}]}, {"id": 4, "team": "Byte Bandits", "size": 3, "total": 1400, "pay": "pending", "when": "19 Dec, 08:48 PM", "txn": "TXN4200313", "members": [{"name": "Faizan Qureshi", "phone": "0343-1000411", "cnic": "00000-1000303-3", "email": "faizan.qureshi@neduet.edu.pk", "leader": true}, {"name": "Hira Siddiqui", "phone": "0304-1001322", "cnic": "00000-1000320-4", "email": "hira.siddiqui@neduet.edu.pk", "leader": false}, {"name": "Zain Abbas", "phone": "0315-1002233", "cnic": "00000-1000337-5", "email": "zain.abbas@neduet.edu.pk", "leader": false}]}, {"id": 5, "team": "Null Pointers", "size": 4, "total": 1800, "pay": "rejected", "when": "19 Dec, 03:48 PM", "txn": "TXN4200314", "members": [{"name": "Maryam Nadeem", "phone": "0324-1000548", "cnic": "00000-1000404-4", "email": "maryam.nadeem@neduet.edu.pk", "leader": true}, {"name": "Owais Shaikh", "phone": "0335-1001459", "cnic": "00000-1000421-5", "email": "owais.shaikh@neduet.edu.pk", "leader": false}, {"name": "Rabia Anwar", "phone": "0346-1002370", "cnic": "00000-1000438-6", "email": "rabia.anwar@neduet.edu.pk", "leader": false}, {"name": "Talha Mehmood", "phone": "0307-1003281", "cnic": "00000-1000455-7", "email": "talha.mehmood@neduet.edu.pk", "leader": false}]}, {"id": 6, "team": "Code Crew", "size": 2, "total": 1000, "pay": "verified", "when": "19 Dec, 10:48 AM", "txn": "TXN4200315", "members": [{"name": "Laiba Farooq", "phone": "0305-1000685", "cnic": "00000-1000505-5", "email": "laiba.farooq@neduet.edu.pk", "leader": true}, {"name": "Saad Hussain", "phone": "0316-1001596", "cnic": "00000-1000522-6", "email": "saad.hussain@neduet.edu.pk", "leader": false}]}, {"id": 7, "team": "Syntax Squad", "size": 3, "total": 1400, "pay": "verified", "when": "19 Dec, 05:48 AM", "txn": "TXN4200316", "members": [{"name": "Nimra Javed", "phone": "0336-1000822", "cnic": "00000-1000606-6", "email": "nimra.javed@neduet.edu.pk", "leader": true}, {"name": "Kashif Iqbal", "phone": "0347-1001733", "cnic": "00000-1000623-7", "email": "kashif.iqbal@neduet.edu.pk", "leader": false}, {"name": "Areeba Noor", "phone": "0308-1002644", "cnic": "00000-1000640-8", "email": "areeba.noor@neduet.edu.pk", "leader": false}]}, {"id": 8, "team": "Debug Dynamos", "size": 2, "total": 1000, "pay": "pending", "when": "18 Dec, 09:12 PM", "txn": "TXN4200317", "members": [{"name": "Hassan Raza", "phone": "0317-1000959", "cnic": "00000-1000707-7", "email": "hassan.raza@neduet.edu.pk", "leader": true}, {"name": "Komal Ansari", "phone": "0328-1001870", "cnic": "00000-1000724-8", "email": "komal.ansari@neduet.edu.pk", "leader": false}]}, {"id": 9, "team": "Stack Overflowers", "size": 4, "total": 1800, "pay": "rejected", "when": "18 Dec, 02:30 PM", "txn": "TXN4200318", "members": [{"name": "Adeel Memon", "phone": "0348-1001096", "cnic": "00000-1000808-8", "email": "adeel.memon@neduet.edu.pk", "leader": true}, {"name": "Sidra Bukhari", "phone": "0309-1002007", "cnic": "00000-1000825-9", "email": "sidra.bukhari@neduet.edu.pk", "leader": false}, {"name": "Junaid Khan", "phone": "0310-1002918", "cnic": "00000-1000842-0", "email": "junaid.khan@neduet.edu.pk", "leader": false}, {"name": "Fatima Zehra", "phone": "0321-1003829", "cnic": "00000-1000859-1", "email": "fatima.zehra@neduet.edu.pk", "leader": false}]}]</script>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content cis-modal">
+    <div class="modal-body p-4">
+      <h2 id="confirmTitle" class="h5 fw-bold mb-2">Are you sure?</h2>
+      <p class="mb-4 text-muted" id="confirmText"></p>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn-line" data-bs-dismiss="modal">Keep it</button>
+        <button type="button" class="btn-danger-pill" id="confirmYes">Yes, continue</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="static/events/js/manage.js"></script>
+
+</body>
+</html>
