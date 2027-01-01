@@ -101,10 +101,10 @@
     var tag = function (html) { return html.replace('<div class="', '<div data-slot class="'); };
     var main = C.heading(isEvents ? 'Events' : 'Competitions', isEvents ? 'Find hands-on workshops, seminars, conferences and bootcamps.' : 'Put your skills to work in a hackathon or coding challenge.') +
       '<section class="s-wrap s-section"><div class="s-box s-filters"><div class="s-filter-top"><label class="s-list-search">' + icon('search') + '<input id="fQuery" aria-label="Search activities" placeholder="Search by title, category or venue" value="' + esc(filter.query) + '"></label>' +
-      '<label class="s-sort">Sort by <select id="fSort">' + ['Soonest', 'Most seats', 'Title A–Z'].map(function (s) { return '<option' + (s === filter.sort ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="s-filter-actions"><label class="s-sort">Sort by <select id="fSort">' + ['Soonest', 'Most seats', 'Title A–Z'].map(function (s) { return '<option' + (s === filter.sort ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' + btn({ size: 'sm', variant: 'accent', attrs: 'data-act="f-clear"', html: 'Clear all' }) + '</div></div>' +
       '<div class="s-filter-line"><b>Status</b><div class="s-chips">' + ['All', 'Upcoming', 'Ongoing', 'Completed'].map(function (s) { return chip('f-status', s, filter.status === s); }).join('') + '</div></div>' +
       '<div class="s-filter-line"><b>Category</b><div class="s-chips">' + cats.map(function (c) { return chip('f-cat', c, filter.category === c); }).join('') + '</div></div></div>' +
-      '<div class="s-results"><span role="status" id="fCount"></span>' + btn({ size: 'sm', variant: 'accent', attrs: 'data-act="f-clear"', html: 'Clear all' }) + '</div><div data-slot></div></section>';
+      '<div class="s-results"><span role="status" id="fCount"></span></div><div data-slot></div></section>';
     C.page = { listing: true, key: key, active: key };
     C.shell({ active: key, listing: true, main: main });
 

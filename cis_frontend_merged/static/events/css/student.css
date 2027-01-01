@@ -212,6 +212,7 @@
 .s-list-search:focus-within { outline:0; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,.25); }
 .student .s-list-search input:focus-visible { outline:none; }
 .s-sort { display:flex; gap:8px; align-items:center; }
+.s-filter-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 .s-sort select,.s-field input,.share-url { min-height:44px; border:1px solid var(--border); border-radius:8px; padding:0 12px; color:var(--navy); background:var(--white); }
 .s-filter-line>b { min-width:70px; }
 .s-chips { display:flex; flex-wrap:wrap; gap:8px; }
