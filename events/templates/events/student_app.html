@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'events/css/student.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'events/img/favicon.png' %}">
+</head>
+<body data-page="{{ page_key }}">
+<div id="student-root"></div>
+<noscript>This site needs JavaScript enabled.</noscript>
+{{ live_events|json_script:"cis-live-events" }}
+{{ live_student|json_script:"cis-live-student" }}
+{{ live_registered_ids|json_script:"cis-live-registered" }}
+<script>
+  (function () {
+    var evEl = document.getElementById("cis-live-events");
+    var stEl = document.getElementById("cis-live-student");
+    var rgEl = document.getElementById("cis-live-registered");
+    window.CIS_STATIC_IMG = "{% static 'events/img/' %}";
+    window.CIS_DJANGO_MODE = true;
+    window.CIS_ORGANIZER_URL = "{% url 'organizer_events' %}";
+    try { window.CIS_LIVE_EVENTS = evEl ? JSON.parse(evEl.textContent) : []; } catch (e) { window.CIS_LIVE_EVENTS = []; }
+    try { window.CIS_LIVE_STUDENT = stEl ? JSON.parse(stEl.textContent) : null; } catch (e) { window.CIS_LIVE_STUDENT = null; }
+    try { window.CIS_LIVE_REGISTERED = rgEl ? JSON.parse(rgEl.textContent) : []; } catch (e) { window.CIS_LIVE_REGISTERED = []; }
+  })();
+</script>
+<script src="{% static 'events/js/vendor/qrcode.js' %}"></script>
+<script src="{% static 'events/js/student-data.js' %}"></script>
+<script src="{% static 'events/js/student-common.js' %}"></script>
+<script src="{% static 'events/js/student-pages.js' %}"></script>
+</body>
+</html>

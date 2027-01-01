@@ -31,7 +31,10 @@
     { id: 6, title: 'FutureTech Campus Forum', short: 'Responsible AI and its real-world impact.', description: 'An accessible discussion about responsible AI, current research, and practical applications.', venue: 'Auditorium B', start: localDate(-18, '14:00'), end: localDate(-18, '16:00'), deadline: localDate(-20, '18:00'), registered: 76, capacity: 80, status: 'Completed', kind: 'Event', category: 'Conference', schedule: [] },
     { id: 7, title: 'Build for the Web', short: 'Ship your first responsive website with other students.', description: 'Bring your laptop and go from a blank page to a responsive site in a hands-on bootcamp with peer mentors.', venue: 'Lab 1', start: localDate(15, '10:00'), end: localDate(15, '15:00'), deadline: localDate(12, '17:00'), registered: 31, capacity: 45, status: 'Upcoming', kind: 'Event', category: 'Bootcamp', schedule: [] }
   ];
-  var IMG = 'static/events/img/';
+  var IMG = window.CIS_STATIC_IMG || 'static/events/img/';
+  if (Array.isArray(window.CIS_LIVE_EVENTS)) {
+    seed = window.CIS_LIVE_EVENTS;
+  }
   C.photos = [IMG + 'campus-0.webp', IMG + 'campus-1.webp', IMG + 'campus-2.webp', IMG + 'campus-3.webp'];
   C.sampleImages = { 1: C.photos[1], 2: C.photos[0], 3: C.photos[2], 4: C.photos[3], 5: C.photos[1], 6: C.photos[0], 7: C.photos[3] };
   C.logo = IMG + 'student-cis-logo.png';
@@ -50,7 +53,19 @@
   function load() {
     if (state) return state;
     try { state = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { state = null; }
-    if (!state) state = { registrations: [6], teams: {}, payments: {}, counts: {}, profile: C.studentDemo, signedIn: false, backTo: '', regTab: 'Upcoming', filters: { events: null, competitions: null } };
+    if (!state) {
+      state = {
+        registrations: Array.isArray(window.CIS_LIVE_REGISTERED) ? window.CIS_LIVE_REGISTERED : [6],
+        teams: {},
+        payments: {},
+        counts: {},
+        profile: window.CIS_LIVE_STUDENT || C.studentDemo,
+        signedIn: !!window.CIS_LIVE_STUDENT,
+        backTo: '',
+        regTab: 'Upcoming',
+        filters: { events: null, competitions: null }
+      };
+    }
     return state;
   }
   C.store = {
@@ -99,9 +114,24 @@
   C.registered = function (id) { return load().registrations.indexOf(Number(id)) > -1; };
   C.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  /* page addresses (Django: these become {% url %} names) */
+  /* page addresses (Django: live routes when served by Django, static html otherwise) */
   C.url = function (path) {
     var p = path.split('/'), id = p[1];
+    if (window.CIS_DJANGO_MODE) {
+      var dj = {
+        home: '/',
+        events: '/student/events/',
+        competitions: '/student/competitions/',
+        registrations: '/student/registrations/',
+        login: '/student/login/',
+        signup: '/student/signup/',
+        about: '/student/about/'
+      };
+      if (p[0] === 'detail') return '/student/detail/?id=' + id;
+      if (p[0] === 'register') return '/events/' + id + '/register/';
+      if (p[0] === 'success') return '/events/' + id + '/';
+      return dj[p[0]] || '/';
+    }
     var map = { home: 'student-home.html', events: 'student-events.html', competitions: 'student-competitions.html', registrations: 'student-my-registrations.html', login: 'student-login.html', signup: 'student-signup.html', about: 'student-about.html' };
     if (p[0] === 'detail') return 'student-detail.html?id=' + id;
     if (p[0] === 'register') return 'student-register.html?id=' + id;
@@ -109,5 +139,5 @@
     return map[p[0]] || 'student-home.html';
   };
   C.go = function (path) { location.href = C.url(path); };
-  C.ORGANIZER_URL = 'login.html';   /* the organizer console (teammate 5) */
+  C.ORGANIZER_URL = window.CIS_ORGANIZER_URL || 'login.html';   /* the organizer console */
 })();
