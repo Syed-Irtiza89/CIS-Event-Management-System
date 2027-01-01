@@ -28,6 +28,8 @@ def _read_members(data, count):
     for n in range(1, count + 1):
         name = _text(data, f"member_{n}_name")
         phone = _text(data, f"member_{n}_phone")
+        if re.match(r"^03\d{9}$", phone):
+            phone = f"{phone[:4]}-{phone[4:]}"
         cnic = _text(data, f"member_{n}_cnic")
         email = _text(data, f"member_{n}_email")
         label = f"Member {n}"
