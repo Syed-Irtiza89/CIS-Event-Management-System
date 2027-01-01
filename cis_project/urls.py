@@ -23,6 +23,7 @@ from events import views as event_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('accounts/', include('django.contrib.auth.urls')),
     path('api/auth/', include('accounts.urls')),
     path('api/events/', event_views.events_api, name='api_events'),
     path('', event_views.student_page, {'page': 'home'}, name='home'),
