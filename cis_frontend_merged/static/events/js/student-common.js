@@ -142,10 +142,12 @@
     }).join('') + '</div></div>';
   };
 
+  var FB_ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v5h4v-5h3.2l.8-4h-4V9c0-.6.4-1 1-1Z"/></svg>';
   var INSTA_ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+  var IN_ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 8.5A2 2 0 1 1 6.5 4.5a2 2 0 0 1 0 4ZM4.8 10h3.4v9.5H4.8V10Zm5.4 0h3.3v1.3h.1c.5-.9 1.6-1.6 3.2-1.6 3.4 0 4 2.1 4 4.9v4.9h-3.4v-4.3c0-1 0-2.4-1.6-2.4s-1.8 1.1-1.8 2.3v4.4h-3.4V10Z"/></svg>';
 
   function footer() {
-    var social = [['Facebook', 'f', 'https://www.facebook.com/'], ['Instagram', INSTA_ICON, 'https://www.instagram.com/'], ['LinkedIn', 'in', 'https://www.linkedin.com/']];
+    var social = [['Facebook', FB_ICON, 'https://www.facebook.com/'], ['Instagram', INSTA_ICON, 'https://www.instagram.com/'], ['LinkedIn', IN_ICON, 'https://www.linkedin.com/']];
     return '<footer id="contact" class="s-footer"><div class="s-watermark" aria-hidden="true">CIS COMMUNITY</div><div class="s-wrap">' +
       '<div class="s-footer-grid"><div class="s-footer-brand"><a href="' + C.url('home') + '" class="s-brand">' + C.logoBox() + '<strong>CIS Community<small>NED UNIVERSITY</small></strong></a><p>Built by students, for students.</p><div class="s-social">' +
       social.map(function (s) { return '<a href="' + s[2] + '" target="_blank" rel="noreferrer" aria-label="' + s[0] + '">' + s[1] + '</a>'; }).join('') + '</div></div>' +
