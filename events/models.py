@@ -256,13 +256,28 @@ class Registration(models.Model):
         ]
 
     def clean(self):
-        if self.event:
+        if self.event_id is not None:
             if self.event.status in (Event.STATUS_CANCELLED, Event.STATUS_COMPLETED):
                 raise ValidationError("Cannot register for a cancelled or completed event.")
             if self.event.registration_deadline and timezone.now() > self.event.registration_deadline:
                 raise ValidationError("Registration deadline has passed.")
             if not self.pk and self.event.is_full():
                 raise ValidationError("This event is already full.")
+
+        # student should have a student profile
+        if self.student_id:
+            try:
+                profile = self.student.profile
+            except UserProfile.DoesNotExist:
+                raise ValidationError("This user has no profile.")
+            else:
+                if profile.role != UserProfile.ROLE_STUDENT:
+                    raise ValidationError("Only students can register for events.")
+
+    def save(self, *args, **kwargs):
+        # run clean() so bad data is not saved from python code
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     @property
     def leader(self):
@@ -282,38 +297,3 @@ class TeamMember(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.registration.event.title})"
-
-    def clean(self):
-        # some checks before saving (also used by admin form)
-        if self.event_id is None:
-            return
-
-        event = self.event
-
-        if event.status == Event.STATUS_CANCELLED:
-            raise ValidationError("This event is cancelled. Registration is not allowed.")
-
-        if event.status == Event.STATUS_COMPLETED:
-            raise ValidationError("This event is already completed.")
-
-        # capacity check (skip current row if we are updating it)
-        already = event.registrations.count()
-        if self.pk:
-            already = event.registrations.exclude(pk=self.pk).count()
-        if already >= event.capacity:
-            raise ValidationError("Event is full. No seats left.")
-
-        # student should have a student profile
-        if self.student_id:
-            try:
-                profile = self.student.profile
-            except UserProfile.DoesNotExist:
-                raise ValidationError("This user has no profile.")
-            else:
-                if profile.role != UserProfile.ROLE_STUDENT:
-                    raise ValidationError("Only students can register for events.")
-
-    def save(self, *args, **kwargs):
-        # run clean() so bad data is not saved from python code
-        self.full_clean()
-        super().save(*args, **kwargs)
