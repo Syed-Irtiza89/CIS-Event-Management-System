@@ -1,7 +1,77 @@
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}
-<h1>{{ mode }} event</h1>
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
-  {{ form.as_p }}
-  <button>Save</button>
-</form>
-<a href="{% url 'organizer_events' %}">Back</a>
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ mode }} Event · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background: #f1f5fb; color: #0f2a44; }
+    .topbar { background: linear-gradient(135deg, #0b1f4d 0%, #143678 60%, #1d4ed8 100%); color: #fff; padding: 20px 24px; }
+    .topbar-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+    .brand img { height: 34px; width: auto; }
+    .brand strong { font-family: 'Poppins', sans-serif; font-size: 1.05rem; }
+    .back-link { color: #dbeafe; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .back-link:hover { color: #fff; }
+    .wrap { max-width: 780px; margin: 28px auto 48px; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #d7e3f4; border-radius: 18px; padding: 28px; box-shadow: 0 12px 32px rgba(11, 31, 77, 0.08); }
+    h1 { font-family: 'Poppins', sans-serif; font-size: 1.65rem; margin: 0 0 16px; color: #0b1f4d; }
+    .alerts { display: grid; gap: 8px; margin-bottom: 16px; }
+    .alert { padding: 11px 14px; border-radius: 10px; font-size: 0.9rem; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+    form p { margin: 0 0 14px; }
+    form p label { display: block; font-size: 0.84rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    form input[type="text"], form input[type="number"], form input[type="url"], form input[type="email"],
+    form input[type="datetime-local"], form input[type="date"], form input[type="time"],
+    form input[type="file"], form select, form textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #bfd3e8; border-radius: 10px;
+      font-size: 0.93rem; font-family: inherit; background: #fff; color: #0f2a44;
+    }
+    form textarea { min-height: 96px; resize: vertical; }
+    form input[type="checkbox"] { width: auto; margin-right: 6px; transform: scale(1.1); }
+    form input:focus, form select:focus, form textarea:focus { outline: none; border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+    .errorlist { list-style: none; padding: 6px 10px; margin: 4px 0 8px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; font-size: 0.84rem; }
+    .helptext { display: block; font-size: 0.78rem; color: #64748b; margin-top: 4px; }
+    .actions { display: flex; gap: 12px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+    .btn-primary { padding: 12px 26px; border: 0; border-radius: 10px; background: #1d4ed8; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { padding: 11px 18px; border: 1px solid #cbd5e1; border-radius: 10px; color: #334155; text-decoration: none; font-size: 0.92rem; font-weight: 600; background: #fff; }
+    .btn-secondary:hover { background: #f8fafc; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'organizer_events' %}">
+        <img src="{% static 'events/img/cis-logo.png' %}" alt="CIS Community">
+        <strong>CIS Community · Organizer</strong>
+      </a>
+      <a class="back-link" href="{% url 'organizer_events' %}">← Back to My Events</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <h1>{{ mode }} Event</h1>
+      {% if messages %}
+        <div class="alerts">
+          {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+          <button type="submit" class="btn-primary">Save Event</button>
+          <a class="btn-secondary" href="{% url 'organizer_events' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
