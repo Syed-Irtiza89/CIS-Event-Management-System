@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <script>window.tailwind=window.tailwind||{};tailwind.config={prefix:'tw-',corePlugins:{preflight:false}}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="static/events/css/theme.css">
+  <link rel="icon" type="image/png" href="static/events/img/favicon.png">
+  <link rel="apple-touch-icon" href="static/events/img/favicon.png">
+  
+</head>
+<body class="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<g id="ic-defs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g>
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></g></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></g></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 9l-3 3 3 3"/></g></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></g></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/></g></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></g></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></g></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+</defs>
+</svg>
+
+
+<div class="shell" id="shell">
+  <div class="scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <button type="button" id="brandToggle" class="brand" aria-label="Collapse or expand sidebar" aria-expanded="true" title="Collapse or expand sidebar">
+      <img src="static/events/img/student-cis-logo-centered.png" alt="CIS Community logo" width="44" height="44">
+      <span class="brand-text"><b>CIS Community</b><small>Organizer Console</small></span>
+    </button>
+    <div class="nav-label">Management</div>
+    <nav class="nav-list">
+      <a class="nav-item active" href="dashboard.html"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+      <a class="nav-item " href="events.html"><svg><use href="#i-calendar"/></svg><span>Events</span></a>
+      <a class="nav-item " href="competitions.html"><svg><use href="#i-trophy"/></svg><span>Competitions</span></a>
+      <a class="nav-item " href="create.html"><svg><use href="#i-plus"/></svg><span>Create New</span></a>
+      <a class="nav-item " href="participants.html"><svg><use href="#i-users"/></svg><span>Participants</span></a>
+    </nav>
+    <div class="side-user">
+      <span class="avatar">AK</span>
+      <div class="who"><b>Ahmed Khan</b><em>Organizer</em></div>
+      <a class="logout" href="login.html" aria-label="Sign out" title="Sign out"><svg><use href="#i-logout"/></svg></a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn mobile-menu-btn" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+      <div class="top-title"><small>Organizer workspace</small><h1>Dashboard</h1></div>
+      <form class="top-search" role="search" action="#" method="get">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" name="q" placeholder="Search activities..." aria-label="Search activities" value="">
+      </form>
+      <a class="student-link" href="student-home.html">Student site <svg><use href="#i-ext"/></svg></a>
+      <span class="avatar avatar-lg" title="Ahmed Khan">AK</span>
+    </header>
+    <main class="content" id="content">
+      
+
+<section class="hero" style="--hero-photo: url('../img/organizer-summit.webp');">
+  <div class="hero-body">
+    <span class="eyebrow-chip"><i></i>CIS Community / Event Hub</span>
+    <h2 class="hero-title">Welcome back,<br><span>Ahmed.</span></h2>
+    <p class="hero-sub">Here's what's happening across your campus activities.</p>
+    <a class="btn-gold" href="create.html">
+      <svg><use href="#i-plus"/></svg>Create New<svg class="after"><use href="#i-chev-r"/></svg>
+    </a>
+  </div>
+  <span class="loc-chip"><svg><use href="#i-pin"/></svg>NED University · Karachi</span>
+</section>
+
+<section class="pill-row" aria-label="Summary">
+  <div class="stat-pill sp-1">
+    <span class="sp-corner"><svg><use href="#i-calendar"/></svg></span>
+    <svg class="sp-ic"><use href="#i-calendar"/></svg>
+    <div><b data-count="7">7</b><strong>Total Events</strong><small>All event categories</small></div>
+  </div>
+  <div class="stat-pill sp-2">
+    <span class="sp-corner"><svg><use href="#i-trophy"/></svg></span>
+    <svg class="sp-ic"><use href="#i-trophy"/></svg>
+    <div><b data-count="2">2</b><strong>Hackathons &amp; Competitions</strong><small>Student challenges</small></div>
+  </div>
+  <div class="stat-pill sp-3">
+    <span class="sp-corner"><svg><use href="#i-clock"/></svg></span>
+    <svg class="sp-ic"><use href="#i-clock"/></svg>
+    <div><b data-count="4">4</b><strong>Upcoming Activities</strong><small>On the calendar</small></div>
+  </div>
+  <div class="stat-pill sp-4">
+    <span class="sp-corner"><svg><use href="#i-users"/></svg></span>
+    <svg class="sp-ic"><use href="#i-users"/></svg>
+    <div><b data-count="420">420</b><strong>Registrations</strong><small>Across all activities</small></div>
+  </div>
+</section>
+
+<div class="row g-4 mt-1">
+  <div class="col-xl-4 col-lg-6 dash-side">
+    <section class="card-x h-100 dash-fit">
+      <header class="card-h"><div><small>Your agenda</small><h3>Upcoming activities</h3></div>
+        <a class="link-sm" href="events.html">View all <svg><use href="#i-chev-r"/></svg></a></header>
+      <ul class="agenda dash-scroll">
+        
+        <li><a href="detail.html">
+          <span class="date-box"><small>DEC</small><b>22</b></span>
+          <span class="thumb tone-1" ></span>
+          <span class="ag-text"><b>Intro to Git &amp; GitHub</b>
+            <em><svg><use href="#i-pin"/></svg>Lab 3</em>
+            <span class="chips"><span class="chip chip-o"><svg><use href="#i-calendar"/></svg>Event</span><span class="chip chip-cyan">Upcoming</span></span>
+          </span>
+          <svg class="go"><use href="#i-chev-r"/></svg></a></li>
+        
+        <li><a href="detail.html">
+          <span class="date-box"><small>DEC</small><b>28</b></span>
+          <span class="thumb tone-2" ></span>
+          <span class="ag-text"><b>AI Seminar: Beyond the Hype</b>
+            <em><svg><use href="#i-pin"/></svg>Auditorium B</em>
+            <span class="chips"><span class="chip chip-o"><svg><use href="#i-calendar"/></svg>Event</span><span class="chip chip-cyan">Upcoming</span></span>
+          </span>
+          <svg class="go"><use href="#i-chev-r"/></svg></a></li>
+        
+        <li><a href="detail-competition.html">
+          <span class="date-box"><small>JAN</small><b>03</b></span>
+          <span class="thumb tone-4" ></span>
+          <span class="ag-text"><b>CodeSprint Karachi</b>
+            <em><svg><use href="#i-pin"/></svg>Innovation Hub</em>
+            <span class="chips"><span class="chip chip-o"><svg><use href="#i-trophy"/></svg>Competition</span><span class="chip chip-cyan">Upcoming</span></span>
+          </span>
+          <svg class="go"><use href="#i-chev-r"/></svg></a></li>
+        
+        <li><a href="detail.html">
+          <span class="date-box"><small>JAN</small><b>06</b></span>
+          <span class="thumb tone-1" ></span>
+          <span class="ag-text"><b>Build for the Web</b>
+            <em><svg><use href="#i-pin"/></svg>Lab 1</em>
+            <span class="chips"><span class="chip chip-o"><svg><use href="#i-calendar"/></svg>Event</span><span class="chip chip-cyan">Upcoming</span></span>
+          </span>
+          <svg class="go"><use href="#i-chev-r"/></svg></a></li>
+        
+      </ul>
+    </section>
+  </div>
+
+  <div class="col-xl-4 col-lg-6">
+    <section class="card-x h-100" id="calendar" data-today="2026-12-20">
+      <header class="card-h"><div><small>Schedule</small><h3>Activity calendar</h3></div><span class="icon-sq"><svg><use href="#i-calendar"/></svg></span></header>
+      <div class="cal-nav"><button type="button" class="icon-plain" id="calPrev" aria-label="Previous month"><svg><use href="#i-chev-l"/></svg></button><b id="calTitle"></b><button type="button" class="icon-plain" id="calNext" aria-label="Next month"><svg><use href="#i-chev-r"/></svg></button></div>
+      <div class="cal-grid" id="calGrid" role="grid"></div>
+      <div class="cal-day" id="calDay" aria-live="polite"></div>
+      <script id="cal-data" type="application/json">[{"date": "2026-12-22", "title": "Intro to Git \u0026 GitHub", "type": "Event", "url": "detail.html"}, {"date": "2026-12-19", "title": "CIS Hackathon 2026", "type": "Competition", "url": "detail.html"}, {"date": "2026-12-28", "title": "AI Seminar: Beyond the Hype", "type": "Event", "url": "detail.html"}, {"date": "2027-01-03", "title": "CodeSprint Karachi", "type": "Competition", "url": "detail.html"}, {"date": "2027-01-06", "title": "Build for the Web", "type": "Event", "url": "detail.html"}, {"date": "2026-11-30", "title": "FutureTech Campus Forum", "type": "Event", "url": "detail.html"}]</script>
+    </section>
+  </div>
+
+  <div class="col-xl-4 dash-side">
+    <section class="card-x h-100 dash-fit">
+      <header class="card-h"><div><small>Community feed</small><h3>Recent activity</h3></div><span class="icon-sq"><svg><use href="#i-users"/></svg></span></header>
+      <ul class="feed dash-scroll">
+        
+        <li><span class="av-sq">AY</span>
+          <div><b>Amina Yusuf registered</b><em>Intro to Git &amp; GitHub</em>
+            <span class="chip chip-o"><svg><use href="#i-calendar"/></svg>Event</span>
+            <small>5 hours ago</small></div></li>
+        
+        <li><span class="av-sq">AY</span>
+          <div><b>Amina Yusuf registered</b><em>CIS Hackathon 2026</em>
+            <span class="chip chip-o"><svg><use href="#i-trophy"/></svg>Competition</span>
+            <small>5 hours ago</small></div></li>
+        
+        <li><span class="av-sq">AY</span>
+          <div><b>Amina Yusuf registered</b><em>AI Seminar: Beyond the Hype</em>
+            <span class="chip chip-o"><svg><use href="#i-calendar"/></svg>Event</span>
+            <small>5 hours ago</small></div></li>
+        
+        <li><span class="av-sq">AY</span>
+          <div><b>Amina Yusuf registered</b><em>CodeSprint Karachi</em>
+            <span class="chip chip-o"><svg><use href="#i-trophy"/></svg>Competition</span>
+            <small>5 hours ago</small></div></li>
+        
+        <li><span class="av-sq">AY</span>
+          <div><b>Amina Yusuf registered</b><em>Build for the Web</em>
+            <span class="chip chip-o"><svg><use href="#i-calendar"/></svg>Event</span>
+            <small>5 hours ago</small></div></li>
+        
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="card-x mt-4" aria-labelledby="attn">
+  <header class="card-h"><div><small>Capacity &amp; deadlines</small><h3 id="attn">Needs attention</h3></div><span class="icon-sq warn"><svg><use href="#i-warn"/></svg></span></header>
+  <div class="tabs" role="tablist">
+    <button class="tab on" role="tab" aria-selected="true" data-tab="full">Almost full</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="soon">Closing soon</button>
+  </div>
+  <div class="attn-list" data-pane="full">
+    
+    <a class="attn" href="detail.html"><b>Intro to Git &amp; GitHub</b><span>7 seats left</span><i><u style="width:86%"></u></i></a>
+    
+    <a class="attn" href="detail.html"><b>AI Seminar: Beyond the Hype</b><span>7 seats left</span><i><u style="width:91%"></u></i></a>
+    
+  </div>
+  <div class="attn-list" data-pane="soon" hidden>
+    
+    <a class="attn" href="detail.html"><b>Intro to Git &amp; GitHub</b><span>Closes in 2 days</span><i><u style="width:86%"></u></i></a>
+    
+  </div>
+</section>
+
+    </main>
+  </div>
+</div>
+
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:2000">
+  
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content cis-modal">
+    <div class="modal-body p-4">
+      <h2 id="confirmTitle" class="h5 fw-bold mb-2">Are you sure?</h2>
+      <p class="mb-4 text-muted" id="confirmText"></p>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn-line" data-bs-dismiss="modal">Keep it</button>
+        <button type="button" class="btn-danger-pill" id="confirmYes">Yes, continue</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="static/events/js/manage.js"></script>
+
+</body>
+</html>

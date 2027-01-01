@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <script>window.tailwind=window.tailwind||{};tailwind.config={prefix:'tw-',corePlugins:{preflight:false}}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="static/events/css/theme.css">
+  <link rel="icon" type="image/png" href="static/events/img/favicon.png">
+  <link rel="apple-touch-icon" href="static/events/img/favicon.png">
+</head>
+<body class="reg-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></g></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/></g></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></g></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<header class="reg-top">
+  <div class="reg-wrap">
+    <div class="brand-line"><img src="static/events/img/student-cis-logo-centered.png" alt="CIS Community logo" width="40" height="40">CIS Community</div>
+    <h1 id="evTitle">Register</h1>
+    <p id="evSub"></p>
+  </div>
+</header>
+
+<main class="reg-main">
+  <form id="regForm" novalidate>
+    <section class="card-x form-card" id="fmtCard">
+      <h2 class="fc-title">How will you take part?</h2>
+      <div class="seg-big fmt-pick mt-3" id="fmtPick" role="radiogroup" aria-label="Participation format"></div>
+      <div id="teamBox" hidden>
+        <div class="row g-3">
+          <div class="col-md-7"><label class="lbl" for="teamName">Team name <i>*</i></label>
+            <input class="inp" id="teamName" name="team_name" maxlength="60" autocomplete="off" placeholder="e.g. Byte Bandits"><span class="fld-err" hidden></span></div>
+          <div class="col-md-5"><label class="lbl" for="teamSize">Team size <i>*</i></label>
+            <select class="inp" id="teamSize" name="team_size"></select></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card-x form-card" id="memCard">
+      <h2 class="fc-title" id="memTitle">Your details</h2>
+      <p class="muted m-0" id="memHint"></p>
+      <div id="members"></div>
+    </section>
+
+    <div class="total-line mb-3" id="totalLine" aria-live="polite"><span>Total fee</span><b id="totalFee">Free</b></div>
+
+    <section class="card-x form-card" id="payCard" hidden>
+      <h2 class="fc-title"><svg width="20" height="20" class="me-1"><use href="#i-wallet"/></svg>Payment</h2>
+      <dl class="pay mt-3" id="payList"></dl>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="lbl" for="txnId">Transaction ID <i>*</i></label>
+          <input class="inp" id="txnId" name="transaction_id" autocomplete="off" placeholder="e.g. TXN4200310"><span class="fld-err" hidden></span></div>
+        <div class="col-md-6"><label class="lbl" for="shot">Upload payment screenshot <i>*</i></label>
+          <input class="inp pt-2" id="shot" name="payment_screenshot" type="file" accept="image/*"><span class="fld-err" hidden></span></div>
+      </div>
+    </section>
+
+    <button type="submit" class="btn-gold wide"><svg width="18" height="18"><use href="#i-check"/></svg>Submit registration</button>
+    <p class="muted small mt-3 mb-0">Demo page: nothing is saved. Your CNIC is only used by organizers to verify entries.</p>
+  </form>
+</main>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:2000">
+  <div class="toast cis-toast" id="demoToast" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="4500">
+    <div class="toast-body"><svg width="18" height="18"><use href="#i-check"/></svg><span id="toastText">Demo only: registration was not saved.</span></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="static/events/js/register.js"></script>
+</body>
+</html>
