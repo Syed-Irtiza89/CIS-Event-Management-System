@@ -1,12 +1,95 @@
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}
-<h1>{{ event.title }}</h1>
-<p>{{ event.description }}</p>
-<p>{{ event.venue }} | {{ event.start_datetime }} to {{ event.end_datetime }}</p>
-<p>Status: {{ event.status }} | Seats left: {{ event.seats_left }}</p>
-{% if user.is_authenticated %}
-  {% if is_registered %}
-    <form method="post" action="{% url 'cancel' event.id %}">{% csrf_token %}<button>Cancel registration</button></form>
-  {% else %}
-    <a href="{% url 'register' event.id %}">Register</a>
-  {% endif %}
-{% endif %}
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ event.title }} · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background: #f1f5fb; color: #0f2a44; }
+    .topbar { background: linear-gradient(135deg, #0b1f4d 0%, #143678 60%, #1d4ed8 100%); color: #fff; padding: 20px 24px; }
+    .topbar-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+    .brand img { height: 34px; width: auto; }
+    .brand strong { font-family: 'Poppins', sans-serif; font-size: 1.05rem; }
+    .nav-links { display: flex; gap: 18px; }
+    .nav-links a { color: #dbeafe; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .nav-links a:hover { color: #fff; }
+    .wrap { max-width: 780px; margin: 28px auto 48px; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #d7e3f4; border-radius: 18px; padding: 30px; box-shadow: 0 12px 32px rgba(11, 31, 77, 0.08); }
+    .alert { padding: 12px 15px; border-radius: 12px; font-size: 0.92rem; margin-bottom: 18px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; font-weight: 500; }
+    .alert.error { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+    .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: #dbeafe; color: #1d4ed8; margin-bottom: 10px; }
+    h1 { font-family: 'Poppins', sans-serif; font-size: 1.75rem; margin: 0 0 10px; color: #0b1f4d; }
+    .desc { color: #334155; font-size: 1rem; line-height: 1.6; margin: 0 0 22px; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .info-box { background: #f8fbff; border: 1px solid #dce6f5; border-radius: 12px; padding: 12px 14px; }
+    .info-box small { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 4px; font-weight: 600; }
+    .info-box strong { font-size: 0.95rem; color: #0b1f4d; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 22px; border-radius: 10px; font-size: 0.94rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 0; font-family: inherit; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-secondary { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background: #f8fafc; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 700; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'events/img/cis-logo.png' %}" alt="CIS Community">
+        <strong>CIS Community</strong>
+      </a>
+      <nav class="nav-links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="/student/events/">Events</a>
+        <a href="{% url 'my_registrations' %}">My Registrations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      {% for message in messages %}
+        <div class="alert{% if message.tags == 'error' %} error{% endif %}">{{ message }}</div>
+      {% endfor %}
+
+      <span class="badge">{{ event.type }} · {{ event.category }}</span>
+      <h1>{{ event.title }}</h1>
+      <p class="desc">{{ event.description }}</p>
+
+      <div class="info-grid">
+        <div class="info-box"><small>Venue</small><strong>{{ event.venue }}</strong></div>
+        <div class="info-box"><small>Schedule</small><strong>{{ event.start_datetime }} – {{ event.end_datetime }}</strong></div>
+        <div class="info-box"><small>Status</small><strong>{{ event.get_status_display }}</strong></div>
+        <div class="info-box"><small>Seats Left</small><strong>{{ event.seats_left }} / {{ event.capacity }}</strong></div>
+      </div>
+
+      <div class="actions">
+        {% if user.is_authenticated %}
+          {% if is_registered %}
+            <span class="status-pill">✓ Registered</span>
+            <form method="post" action="{% url 'cancel' event.id %}" style="margin:0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">Cancel registration</button>
+            </form>
+          {% else %}
+            <a class="btn btn-primary" href="{% url 'register' event.id %}">Register</a>
+          {% endif %}
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'register' event.id %}">Log in to register</a>
+        {% endif %}
+        <a class="btn btn-secondary" href="{% url 'my_registrations' %}">My Registrations</a>
+        <a class="btn btn-secondary" href="{% url 'home' %}">Back to Home</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
