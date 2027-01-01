@@ -54,8 +54,6 @@ def cancel(request, event_id):
 
 @organizer_required
 @require_http_methods(["GET", "POST"])
-@organizer_required
-@require_http_methods(["GET", "POST"])
 def create_event(request):
     if request.method == "POST":
         form = EventForm(request.POST, request.FILES)
