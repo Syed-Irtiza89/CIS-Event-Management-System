@@ -1,9 +1,12 @@
+from django.contrib.auth import login
+from django.contrib.auth.models import User
+from django.db import transaction
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_http_methods
 
-from .models import Event
+from .models import Event, UserProfile
 
 STUDENT_PAGES = {
     "home": "Home",
@@ -91,10 +94,73 @@ def events_api(request):
     return JsonResponse({"events": _live_events_list()})
 
 
+@require_http_methods(["GET", "POST"])
+def student_signup(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    errors = []
+    form_data = {
+        "username": "",
+        "first_name": "",
+        "email": "",
+        "student_id": "",
+        "department": "",
+        "phone": "",
+    }
+
+    if request.method == "POST":
+        for key in form_data:
+            form_data[key] = request.POST.get(key, "").strip()
+        password = request.POST.get("password", "")
+        password2 = request.POST.get("password2", "")
+
+        if not form_data["username"]:
+            errors.append("Username is required.")
+        elif User.objects.filter(username__iexact=form_data["username"]).exists():
+            errors.append("That username is already taken.")
+
+        if not form_data["email"]:
+            errors.append("Email is required.")
+        elif User.objects.filter(email__iexact=form_data["email"]).exists():
+            errors.append("An account with this email already exists.")
+
+        if len(password) < 8:
+            errors.append("Password must be at least 8 characters.")
+        elif password != password2:
+            errors.append("Passwords do not match.")
+
+        if not errors:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=form_data["username"],
+                    email=form_data["email"],
+                    password=password,
+                    first_name=form_data["first_name"],
+                )
+                UserProfile.objects.create(
+                    user=user,
+                    role=UserProfile.ROLE_STUDENT,
+                    student_id=form_data["student_id"],
+                    department=form_data["department"],
+                    phone=form_data["phone"],
+                )
+            login(request, user)
+            return redirect("home")
+
+    return render(
+        request,
+        "registration/signup.html",
+        {"errors": errors, "form_data": form_data},
+    )
+
+
 @require_GET
 def student_page(request, page="home"):
     if page == "login":
         return redirect("login")
+    if page == "signup":
+        return redirect("student_signup")
     if page == "registrations":
         return redirect("my_registrations")
     if page not in STUDENT_PAGES:

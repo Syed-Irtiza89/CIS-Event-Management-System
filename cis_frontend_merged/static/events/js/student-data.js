@@ -130,7 +130,7 @@
         competitions: '/student/competitions/',
         registrations: '/my-registrations/',
         login: window.CIS_LOGIN_URL || '/accounts/login/',
-        signup: '/student/signup/',
+        signup: '/accounts/signup/',
         about: '/student/about/'
       };
       if (p[0] === 'detail') return '/student/detail/?id=' + id;

@@ -1,0 +1,166 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign Up · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0b1f4d 0%, #143678 55%, #1d4ed8 100%);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 34px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand img { height: 42px; width: auto; }
+    .brand h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      margin: 0;
+      color: #0b1f4d;
+    }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: #64748b; }
+    .error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .error ul { margin: 0; padding-left: 18px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 12px 0 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      outline: none;
+    }
+    input:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1e40af; }
+    .links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      font-size: 0.88rem;
+    }
+    .links a { color: #475569; text-decoration: none; }
+    .links a:hover { color: #1d4ed8; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <img src="{% static 'events/img/cis-logo.png' %}" alt="CIS Community">
+      <div>
+        <h1>CIS Community</h1>
+        <p>Create your student account</p>
+      </div>
+    </div>
+
+    {% if errors %}
+      <div class="error">
+        <ul>
+          {% for err in errors %}
+            <li>{{ err }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'student_signup' %}">
+      {% csrf_token %}
+      <div class="row">
+        <div>
+          <label for="id_username">Username *</label>
+          <input type="text" name="username" id="id_username" value="{{ form_data.username }}" required autocomplete="username">
+        </div>
+        <div>
+          <label for="id_first_name">Full name</label>
+          <input type="text" name="first_name" id="id_first_name" value="{{ form_data.first_name }}" autocomplete="name">
+        </div>
+      </div>
+
+      <label for="id_email">Email *</label>
+      <input type="email" name="email" id="id_email" value="{{ form_data.email }}" required autocomplete="email">
+
+      <div class="row">
+        <div>
+          <label for="id_student_id">Student ID</label>
+          <input type="text" name="student_id" id="id_student_id" value="{{ form_data.student_id }}" placeholder="CIS-001">
+        </div>
+        <div>
+          <label for="id_department">Department</label>
+          <input type="text" name="department" id="id_department" value="{{ form_data.department }}" placeholder="CIS">
+        </div>
+      </div>
+
+      <label for="id_phone">Phone</label>
+      <input type="tel" name="phone" id="id_phone" value="{{ form_data.phone }}" autocomplete="tel">
+
+      <div class="row">
+        <div>
+          <label for="id_password">Password *</label>
+          <input type="password" name="password" id="id_password" required autocomplete="new-password">
+        </div>
+        <div>
+          <label for="id_password2">Confirm password *</label>
+          <input type="password" name="password2" id="id_password2" required autocomplete="new-password">
+        </div>
+      </div>
+
+      <button type="submit">Create student account</button>
+    </form>
+
+    <div class="links">
+      <a href="{% url 'login' %}">Already have an account? Log in</a>
+      <a href="{% url 'home' %}">← Home</a>
+    </div>
+  </div>
+</body>
+</html>
