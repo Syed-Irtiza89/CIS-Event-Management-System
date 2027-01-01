@@ -1,47 +1,301 @@
-{% for message in messages %}<p>{{ message }}</p>{% endfor %}
-<h1>Register for {{ event.title }}</h1>
-{% if event.is_paid %}
-  <p>Fee: {{ event.fee_label }}</p>
-  <p>Pay to: {{ event.account_title }} - {{ event.bank_name }} - {{ event.account_number }}</p>
-  <p>{{ event.payment_instructions }}</p>
-{% endif %}
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
-  {% if event.allow_individual and event.allow_teams %}
-    <p>Format:
-      <label><input type="radio" name="format" value="individual" {% if form.format != "team" %}checked{% endif %}> Individual</label>
-      <label><input type="radio" name="format" value="team" {% if form.format == "team" %}checked{% endif %}> Team</label>
-    </p>
-  {% elif event.allow_teams %}
-    <input type="hidden" name="format" value="team">
-  {% else %}
-    <input type="hidden" name="format" value="individual">
-  {% endif %}
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · {{ event.title }} · CIS Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #f1f5fb;
+      color: #0f2a44;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0b1f4d 0%, #143678 60%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 24px;
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+    .brand img { height: 34px; width: auto; }
+    .brand strong { font-family: 'Poppins', sans-serif; font-size: 1.05rem; }
+    .back-link { color: #dbeafe; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .back-link:hover { color: #fff; }
+    .wrap { max-width: 780px; margin: 28px auto 48px; padding: 0 20px; }
+    .card {
+      background: #fff;
+      border: 1px solid #d7e3f4;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(11, 31, 77, 0.08);
+    }
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #1d4ed8;
+      margin: 0 0 6px;
+    }
+    h1 { font-family: 'Poppins', sans-serif; font-size: 1.65rem; margin: 0 0 8px; color: #0b1f4d; }
+    .meta { display: flex; flex-wrap: wrap; gap: 12px 20px; color: #475569; font-size: 0.9rem; margin-bottom: 18px; }
+    .alerts { margin-bottom: 18px; display: grid; gap: 8px; }
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .alert.success { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+    .pay-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+    }
+    .pay-box p { margin: 4px 0; }
+    .format-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .radio-pill:has(input:checked) { border-color: #1d4ed8; background: #eff6ff; color: #1d4ed8; }
+    .section-title { font-family: 'Poppins', sans-serif; font-size: 1.05rem; margin: 18px 0 10px; color: #0b1f4d; }
+    .member-card {
+      border: 1px solid #dce6f5;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fbff;
+    }
+    .member-card legend {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0b1f4d;
+      padding: 0 6px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+    label.field { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="file"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #bfd3e8;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      background: #fff;
+      color: #0f2a44;
+    }
+    input:focus, select:focus { outline: none; border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+    .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    .btn-primary {
+      padding: 12px 26px;
+      border: 0;
+      border-radius: 10px;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary {
+      padding: 11px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: #fff;
+    }
+    .btn-secondary:hover { background: #f8fafc; }
+    .hidden { display: none !important; }
+    .hint { font-size: 0.8rem; color: #64748b; margin: 2px 0 0; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .card { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'events/img/cis-logo.png' %}" alt="CIS Community">
+        <strong>CIS Community</strong>
+      </a>
+      <a class="back-link" href="/student/detail/?id={{ event.id }}">← Back to event</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <p class="kicker">{{ event.type }} · {{ event.category }}</p>
+      <h1>Register for {{ event.title }}</h1>
+      <div class="meta">
+        <span>Venue: <strong>{{ event.venue }}</strong></span>
+        <span>Seats left: <strong>{{ event.seats_left }}</strong> / {{ event.capacity }}</span>
+        <span>Fee: <strong>{{ event.fee_label }}</strong></span>
+      </div>
+
+      {% if messages %}
+        <div class="alerts">
+          {% for message in messages %}
+            <div class="alert{% if message.tags == 'success' %} success{% endif %}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if event.is_paid %}
+        <div class="pay-box">
+          <p><strong>Payment details ({{ event.fee_label }})</strong></p>
+          {% if event.account_title or event.bank_name or event.account_number %}
+            <p>Pay to: {{ event.account_title }}{% if event.bank_name %} — {{ event.bank_name }}{% endif %}{% if event.account_number %} — {{ event.account_number }}{% endif %}</p>
+          {% endif %}
+          {% if event.payment_instructions %}<p>{{ event.payment_instructions }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if event.allow_individual and event.allow_teams %}
+          <div class="format-row">
+            <label class="radio-pill"><input type="radio" name="format" value="individual" {% if form.format != "team" %}checked{% endif %}> Individual</label>
+            <label class="radio-pill"><input type="radio" name="format" value="team" {% if form.format == "team" %}checked{% endif %}> Team</label>
+          </div>
+        {% elif event.allow_teams %}
+          <input type="hidden" name="format" value="team">
+        {% else %}
+          <input type="hidden" name="format" value="individual">
+        {% endif %}
+
+        {% if event.allow_teams %}
+          <div id="team-fields" class="grid" style="margin-bottom: 14px;">
+            <div>
+              <label class="field" for="id_team_name">Team name *</label>
+              <input type="text" id="id_team_name" name="team_name" maxlength="80" value="{{ form.team_name|default:'' }}" placeholder="Enter team name">
+            </div>
+            <div>
+              <label class="field" for="id_team_size">Team size *</label>
+              <select id="id_team_size" name="team_size">
+                {% for s in team_sizes %}
+                  <option value="{{ s }}" {% if form.team_size == s|stringformat:"s" %}selected{% endif %}>{{ s }} members</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        {% endif %}
+
+        <h2 class="section-title">
+          {% if event.allow_teams %}Participant Details (Member 1 is the leader){% else %}Your Details{% endif %}
+        </h2>
+        {% if not event.allow_teams %}
+          <p class="hint" style="margin-bottom: 12px;">This {{ event.category|lower }} accepts individual registration for the logged-in student only.</p>
+        {% endif %}
+
+        {% for n in member_range %}
+          <fieldset class="member-card" data-member="{{ n }}">
+            <legend>{% if event.allow_teams %}Member {{ n }}{% if n == 1 %} (Leader){% endif %}{% else %}Logged-in Student{% endif %}</legend>
+            <div class="grid">
+              <div>
+                <label class="field" for="m_{{ n }}_name">Full name *</label>
+                <input type="text" id="m_{{ n }}_name" name="member_{{ n }}_name" placeholder="Full name" value="{% if n == 1 %}{{ form.member_1_name|default:prefill.name }}{% endif %}">
+              </div>
+              <div>
+                <label class="field" for="m_{{ n }}_email">Email *</label>
+                <input type="email" id="m_{{ n }}_email" name="member_{{ n }}_email" placeholder="you@neduet.edu.pk" value="{% if n == 1 %}{{ form.member_1_email|default:prefill.email }}{% endif %}">
+              </div>
+              <div>
+                <label class="field" for="m_{{ n }}_phone">Phone *</label>
+                <input type="tel" id="m_{{ n }}_phone" name="member_{{ n }}_phone" placeholder="03XX-XXXXXXX" value="{% if n == 1 %}{{ form.member_1_phone|default:prefill.phone }}{% endif %}">
+              </div>
+              <div>
+                <label class="field" for="m_{{ n }}_cnic">CNIC *</label>
+                <input type="text" id="m_{{ n }}_cnic" name="member_{{ n }}_cnic" placeholder="XXXXX-XXXXXXX-X" value="{% if n == 1 %}{{ form.member_1_cnic|default:'' }}{% endif %}">
+              </div>
+            </div>
+          </fieldset>
+        {% endfor %}
+
+        {% if event.is_paid %}
+          <h2 class="section-title">Payment Proof</h2>
+          <div class="grid">
+            <div>
+              <label class="field" for="id_tx">Transaction ID *</label>
+              <input type="text" id="id_tx" name="transaction_id" maxlength="60" value="{{ form.transaction_id|default:'' }}" placeholder="Enter transaction ID">
+            </div>
+            <div>
+              <label class="field" for="id_proof">Payment screenshot *</label>
+              <input type="file" id="id_proof" name="payment_screenshot" accept="image/*">
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Confirm Registration</button>
+          <a class="btn-secondary" href="/student/detail/?id={{ event.id }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
 
   {% if event.allow_teams %}
-    <p>Team name: <input name="team_name" maxlength="80" value="{{ form.team_name|default:'' }}"></p>
-    <p>Team size:
-      <select name="team_size">
-        {% for s in team_sizes %}<option value="{{ s }}" {% if form.team_size == s|stringformat:"s" %}selected{% endif %}>{{ s }}</option>{% endfor %}
-      </select>
-    </p>
+  <script>
+    (function () {
+      var teamFields = document.getElementById('team-fields');
+      var sizeSelect = document.getElementById('id_team_size');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-member]'));
+      function currentFormat() {
+        var checked = document.querySelector('input[name="format"]:checked');
+        if (checked) return checked.value;
+        var hidden = document.querySelector('input[name="format"][type="hidden"]');
+        return hidden ? hidden.value : 'individual';
+      }
+      function sync() {
+        var isTeam = currentFormat() === 'team';
+        var count = isTeam ? Number(sizeSelect.value || 1) : 1;
+        if (teamFields) teamFields.classList.toggle('hidden', !isTeam);
+        cards.forEach(function (card) {
+          var n = Number(card.getAttribute('data-member'));
+          card.classList.toggle('hidden', n > count);
+        });
+      }
+      document.querySelectorAll('input[name="format"]').forEach(function (r) { r.addEventListener('change', sync); });
+      if (sizeSelect) sizeSelect.addEventListener('change', sync);
+      sync();
+    })();
+  </script>
   {% endif %}
-
-  <h2>Members (member 1 is the leader)</h2>
-  {% for n in "1234567890" %}
-    {# the server only reads as many members as the team size; extra rows are ignored #}
-    <fieldset>
-      <legend>Member {{ forloop.counter }}</legend>
-      <input name="member_{{ forloop.counter }}_name" placeholder="Name">
-      <input name="member_{{ forloop.counter }}_phone" placeholder="03XX-XXXXXXX">
-      <input name="member_{{ forloop.counter }}_cnic" placeholder="XXXXX-XXXXXXX-X">
-      <input name="member_{{ forloop.counter }}_email" placeholder="Email">
-    </fieldset>
-  {% endfor %}
-
-  {% if event.is_paid %}
-    <p>Transaction ID: <input name="transaction_id" maxlength="60" value="{{ form.transaction_id|default:'' }}"></p>
-    <p>Payment screenshot: <input type="file" name="payment_screenshot" accept="image/*"></p>
-  {% endif %}
-  <button>Register</button>
-</form>
-<a href="{% url 'event_detail' event.id %}">Back</a>
+</body>
+</html>

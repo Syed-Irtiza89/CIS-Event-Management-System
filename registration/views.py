@@ -33,10 +33,19 @@ def register(request, event_id):
         else:
             messages.success(request, "You are registered for " + event.title + ".")
             return redirect("event_detail", event_id=event.id)
+    profile = getattr(request.user, "profile", None)
+    prefill = {
+        "name": request.user.get_full_name() or request.user.username,
+        "email": request.user.email,
+        "phone": profile.phone if profile else "",
+    }
+    member_range = range(1, (event.team_max_size if event.allow_teams else 1) + 1)
     return render(request, "registration/register.html", {
         "event": event,
         "form": request.POST if request.method == "POST" else {},
         "team_sizes": range(event.team_min_size, event.team_max_size + 1),
+        "member_range": member_range,
+        "prefill": prefill,
     })
 
 
