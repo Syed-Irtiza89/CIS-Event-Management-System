@@ -1,207 +1,92 @@
 # CIS Event Management System
 
-University group project (CIS).
+A full-stack university event and competition management platform built for the **CIS Department (NED University)** using **Django**, **Django REST Framework**, and **PostgreSQL (Supabase)**.
 
-**GitHub owner:** [Syed-Irtiza89](https://github.com/Syed-Irtiza89)
-
-Stack: **Python, Django, Django ORM, PostgreSQL**
-
-This repository is for **all team members**.  
-Student 1 already added the **database part**. Other members will add pages, login, and extra tests on top of these models.
-
-**Read [TEAM.md](TEAM.md) before you start coding.** That file tells you who can edit which files, how to make a branch, and how to use the models.
+**Live Deployment:** [https://cis-event-management-system.onrender.com](https://cis-event-management-system.onrender.com)  
+**Repository:** [Syed-Irtiza89/CIS-Event-Management-System](https://github.com/Syed-Irtiza89/CIS-Event-Management-System)
 
 ---
 
-## What this system should do
+## Features
 
-- Student users and organizer users (Django login)
-- Events with details, capacity, and status
-- Event registration
-- Stop duplicate registration
-- Show how many people already registered
-
----
-
-## Current status
-
-| Part | Status | Who |
-|---|---|---|
-| Database models | Done | Student 1 |
-| PostgreSQL settings | Done | Student 1 |
-| Sample data | Done | Student 1 |
-| Model tests | Done | Student 1 |
-| Django admin | Done | Student 1 |
-| Student / organizer website pages | Not done yet | other members |
-| Login / signup pages | Not done yet | other members |
-
-Admin panel already works after setup: http://127.0.0.1:8000/admin/
+- **Role-based accounts (`accounts`):** Student registration, token & session authentication, email verification, password reset, organizer upgrade requests, and admin audit logging via DRF.
+- **Event & registration management (`events`, `registration`):**
+  - Events and competitions with categories, capacity checks, deadlines, speakers, and schedules.
+  - Individual and team registrations with configurable team sizes and per-size fees (`TeamFee`, `TeamMember`).
+  - Payment proof upload and organizer verification/rejection workflow.
+  - Organizer dashboard actions: create, edit, cancel, delete, duplicate events, and formula-safe CSV participant export.
+  - Database-level integrity constraints (`UniqueConstraint` preventing duplicate registrations, `CheckConstraint` enforcing `capacity >= 1`).
+- **Live student frontend (`cis_frontend_merged`):** Responsive student UI served directly by Django at `/` and `/student/<page>/`, hydrated with live data from `/api/events/`.
+- **Django Admin:** Full management interface for users, profiles, events, registrations, team fees, speakers, schedules, and audit logs.
+- **Production-ready deployment:** Configured with `gunicorn`, `whitenoise`, and environment-driven settings for Render + Supabase PostgreSQL.
 
 ---
 
-## Team members
+## Tech Stack
 
-Full rules: **[TEAM.md](TEAM.md)**
-
-| Student | Role | GitHub |
-|---|---|---|
-| Student 1 | Database Developer | Syed-Irtiza89 |
-| Student 2 | Frontend (pages / UI) | add username |
-| Student 3 | Auth / extra backend | add username |
-| Student 4 | Testing / documentation | add username |
-
----
-
-## Clone the project (every member)
-
-1. Accept the GitHub invite
-2. Open PowerShell
-
-```powershell
-cd Desktop
-git clone https://github.com/Syed-Irtiza89/CIS-Event-Management-System.git
-cd CIS-Event-Management-System
-```
-
-If the clone URL is different, copy it from the green **Code** button on GitHub.
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.12, Django 5.1.4, Django REST Framework 3.16.0 |
+| Database | PostgreSQL (Supabase Pooler) / SQLite fallback for local tests |
+| Auth & CORS | DRF Token + Session Auth, `django-cors-headers` 4.9.0 |
+| Static & Media | WhiteNoise 6.9.0, Pillow 13.0.0 |
+| Deployment | Render (`gunicorn` 23.0.0) |
+| Frontend | HTML, CSS, Vanilla JavaScript, QRCode.js |
 
 ---
 
-## Windows setup (every member)
+## Project Structure
 
-### 1) Software
-
-- Python 3.12
-- Git
-- PostgreSQL (install it, remember the `postgres` password, keep port `5432`)
-
-Create the database one time in **SQL Shell (psql)** or pgAdmin:
-
-```sql
-CREATE DATABASE cis_event_db;
-```
-
-### 2) Python packages
-
-```powershell
-python -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### 3) Your local password file
-
-Each student makes their own `.env`. **Do not upload `.env` to GitHub.**
-
-```powershell
-copy .env.example .env
-notepad .env
-```
-
-```
-DB_NAME=cis_event_db
-DB_USER=postgres
-DB_PASSWORD=your_postgres_password
-DB_HOST=localhost
-DB_PORT=5432
-```
-
-### 4) Create tables + sample rows
-
-```powershell
-python manage.py migrate
-python manage.py load_sample_data
-python manage.py createsuperuser
-python manage.py runserver
-```
-
-Sample users (password = `password123`):
-
-- organizers: `organizer1`, `organizer2`
-- students: `ali`, `sara`, `hamza`, `ayesha`
-
-### 5) Tests (database)
-
-```powershell
-python manage.py test events
-```
-
-If PostgreSQL is not ready and you only want to try tests:
-
-```powershell
-$env:USE_SQLITE="1"
-python manage.py test events
-```
-
-Real project database is still PostgreSQL.
-
----
-
-## File structure
-
-```
+```text
 CIS-Event-Management-System/
-  README.md                 # start here
-  TEAM.md                   # collaboration rules
-  requirements.txt
-  .env.example              # copy this, do not commit real .env
-  manage.py
-  cis_project/              # Django project
-    settings.py             # PostgreSQL is configured here
-    urls.py                 # add your app urls here (keep admin)
-  events/                   # Student 1 database app
-    models.py               # UserProfile, Event, Registration
-    admin.py
-    tests.py
-    views.py                # empty on purpose
-    management/commands/load_sample_data.py
-    migrations/
+├── cis_project/              # Django project config (settings.py, urls.py, wsgi.py)
+├── events/                   # Core database models, migrations, admin, sample data, live API & student views
+│   ├── models.py             # UserProfile, Event, TeamFee, Speaker, ScheduleItem, Registration, TeamMember
+│   ├── views.py              # /api/events/ JSON endpoint and student page views
+│   ├── templates/events/     # Django wrapper template injecting live event/user data
+│   └── management/commands/  # load_sample_data command
+├── accounts/                 # DRF auth API, permissions, organizer requests, email verification, audit log
+├── registration/             # Event registration, payment review, organizer CRUD, CSV export, login template
+├── cis_frontend_merged/      # Student & organizer UI assets (CSS, JS, images) and static preview HTML
+├── requirements.txt
+├── .env.example              # Environment variable template (never commit .env)
+└── TEAM.md                   # Team collaboration rules & Git workflow
 ```
-
-Other members should add **new apps** (example: `pages`, `accounts`) instead of replacing `events/`.
-
-```powershell
-python manage.py startapp pages
-```
-
-Then add `'pages'` inside `INSTALLED_APPS` in `cis_project/settings.py`.
 
 ---
 
-## Database design (Student 1)
+## Key Routes
 
-### Entities
+| Route | Description |
+|---|---|
+| `/` | Student Home (live data) |
+| `/student/events/` | Browse & filter events |
+| `/student/competitions/` | Browse & filter competitions |
+| `/student/detail/?id=<id>` | Event detail view |
+| `/api/events/` | Live JSON list of events (schedules, fees, capacity) |
+| `/api/auth/` | Auth API (`register/`, `login/`, `logout/`, `me/`, `verify-email/`, `password-reset/`, `organizer-requests/`, `audit-log/`) |
+| `/accounts/login/` | Web login page (used by `@login_required` / `@organizer_required`) |
+| `/events/` | Upcoming events summary |
+| `/events/<id>/` | Event registration detail page |
+| `/events/<id>/register/` | Individual / team registration form |
+| `/my-registrations/` | Student's registered events |
+| `/organizer/events/` | Organizer event management & payment review |
+| `/admin/` | Django Admin panel |
 
-1. **User** - Django auth table (username / password)
-2. **UserProfile** - student or organizer extra info
-3. **Event** - event details, capacity, status
-4. **Registration** - which student registered for which event
+---
 
-### Relationships
-
-- One User has one UserProfile (OneToOne)
-- One organizer User can create many Events (ForeignKey)
-- One Event can have many Registrations (ForeignKey)
-- One student User can have many Registrations (ForeignKey)
-- Same student cannot register twice for the same event (UniqueConstraint)
-
-### ER diagram
+## Database Schema
 
 ```mermaid
 erDiagram
     AUTH_USER ||--|| USER_PROFILE : has
     AUTH_USER ||--o{ EVENT : organizes
     AUTH_USER ||--o{ REGISTRATION : makes
-    EVENT ||--o{ REGISTRATION : has
-
-    AUTH_USER {
-        int id PK
-        string username
-        string password
-        string email
-        string first_name
-        string last_name
-    }
+    EVENT ||--o{ REGISTRATION : receives
+    EVENT ||--o{ TEAM_FEE : defines
+    EVENT ||--o{ SPEAKER : hosts
+    EVENT ||--o{ SCHEDULE_ITEM : schedules
+    REGISTRATION ||--o{ TEAM_MEMBER : includes
 
     USER_PROFILE {
         int id PK
@@ -215,112 +100,137 @@ erDiagram
     EVENT {
         int id PK
         string title
-        text description
-        string venue
+        string type
+        string category
         datetime start_datetime
         datetime end_datetime
+        datetime registration_deadline
         int capacity
         string status
+        bool is_paid
         int organizer_id FK
-        datetime created_at
     }
 
     REGISTRATION {
         int id PK
         int event_id FK
         int student_id FK
+        string team_name
+        int team_size
+        int total_fee
+        string payment_status
+        string transaction_id
         datetime registered_at
+    }
+
+    TEAM_MEMBER {
+        int id PK
+        int registration_id FK
+        string name
+        string phone
+        string cnic
+        string email
+        bool is_leader
     }
 ```
 
-### Integrity rules
-
-- `capacity` must be at least 1
-- unique pair `(event, student)` in the database
-- cancelled / completed events cannot take new registrations
-- event cannot go over capacity
-- only users with role `student` can register
-
----
-
-## How to use models in your views
-
-```python
-from django.contrib.auth.models import User
-from events.models import UserProfile, Event, Registration
-from django.core.exceptions import ValidationError
-```
-
-Check role:
-
-```python
-profile = request.user.profile
-if profile.role == "student":
-    pass
-if profile.role == "organizer":
-    pass
-```
-
-List upcoming events:
-
-```python
-events = Event.objects.filter(status="upcoming")
-```
-
-Register (duplicate / full event raises ValidationError):
-
-```python
-try:
-    Registration.objects.create(event=event, student=request.user)
-except ValidationError as e:
-    print(e)
-```
-
-Seats and participants:
-
-```python
-event.registered_count()
-event.seats_left()
-event.is_full()
-
-for reg in event.registrations.select_related("student"):
-    print(reg.student.username, reg.registered_at)
-
-my_events = request.user.organized_events.all()
-```
-
-Need a new field? Ask Student 1. Do not edit `events/models.py` yourself.
+### Integrity Rules
+- `Event.capacity` must be at least `1`.
+- `(event, student)` is unique on `Registration` (enforced in both model validation and PostgreSQL).
+- Only users with `profile.role == "student"` may register for events.
+- Registrations are blocked for cancelled, completed, full, or past-deadline events.
+- `Registration.save()` runs `full_clean()` to enforce validation across Python, admin, and views.
 
 ---
 
-## GitHub workflow (short)
+## Local Setup
+
+### 1. Clone and create a virtual environment
 
 ```powershell
-git checkout main
-git pull
-git checkout -b student2-frontend
-# ... do your work ...
-git add .
-git commit -m "added event list page"
-git push -u origin student2-frontend
+git clone https://github.com/Syed-Irtiza89/CIS-Event-Management-System.git
+cd CIS-Event-Management-System
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-Then open a **Pull Request** to `main` on GitHub.
+### 2. Configure environment variables
 
-More detail is in [TEAM.md](TEAM.md).
+Copy `.env.example` to `.env` and fill in your PostgreSQL / Supabase credentials:
+
+```powershell
+copy .env.example .env
+```
+
+```env
+DB_NAME=postgres
+DB_USER=your_db_user
+DB_PASSWORD=your_db_password
+DB_HOST=your_db_host
+DB_PORT=5432
+DEBUG=True
+```
+
+> **Note:** Never commit `.env` or real database credentials to GitHub.
+
+### 3. Run migrations, load sample data, and start the server
+
+```powershell
+python manage.py migrate
+python manage.py load_sample_data
+python manage.py runserver
+```
+
+Visit `http://127.0.0.1:8000/`.
+
+### Sample Accounts
+Password for all sample accounts: `password123`
+- **Organizers:** `organizer1`, `organizer2`
+- **Students:** `ali`, `sara`, `hamza`, `ayesha`
 
 ---
 
-## Invite teammates (Student 1 / repo owner)
+## Running Tests
 
-1. GitHub repo → **Settings** → **Collaborators** → **Add people**
-2. Add each member GitHub username
-3. They must accept the invite
+Run the full test suite (`events`, `accounts`, `registration`):
+
+```powershell
+python manage.py test events accounts registration
+```
+
+If PostgreSQL is unavailable locally, you can run tests against SQLite:
+
+```powershell
+$env:USE_SQLITE="1"
+python manage.py test events accounts registration
+```
 
 ---
 
-## Do not put on GitHub
+## Deploying to Render
 
-- `.env` (passwords)
-- `venv/` folder
-- your laptop PostgreSQL password
+1. Create a **Web Service** on Render connected to this repository (`main` branch).
+2. Set the commands:
+   - **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+   - **Start Command:** `gunicorn cis_project.wsgi:application`
+3. Add these **Environment Variables** in Render:
+   - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (Supabase pooler connection details)
+   - `SECRET_KEY` (strong random value)
+   - `DEBUG=False`
+   - `ALLOWED_HOSTS=.onrender.com` *(auto-includes `RENDER_EXTERNAL_HOSTNAME`)*
+
+> **Note on media uploads:** Render's free tier uses an ephemeral filesystem; uploaded event images and payment proofs stored in local `media/` reset on redeploy unless moved to persistent storage (e.g., Supabase Storage).
+
+---
+
+## Team & Collaboration
+
+See **[TEAM.md](TEAM.md)** for branch naming, file ownership, and pull request guidelines.
+
+| Role | GitHub |
+|---|---|
+| Student 1 — Database & Integration | [Syed-Irtiza89](https://github.com/Syed-Irtiza89) |
+| Student 2 — Auth API (`accounts`) | — |
+| Student 3 — Registration & Organizer Views (`registration`) | — |
+| Student 4/5 — Student & Organizer UI (`cis_frontend_merged`) | — |
