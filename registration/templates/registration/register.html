@@ -1,0 +1,47 @@
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<h1>Register for {{ event.title }}</h1>
+{% if event.is_paid %}
+  <p>Fee: {{ event.fee_label }}</p>
+  <p>Pay to: {{ event.account_title }} - {{ event.bank_name }} - {{ event.account_number }}</p>
+  <p>{{ event.payment_instructions }}</p>
+{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {% if event.allow_individual and event.allow_teams %}
+    <p>Format:
+      <label><input type="radio" name="format" value="individual" {% if form.format != "team" %}checked{% endif %}> Individual</label>
+      <label><input type="radio" name="format" value="team" {% if form.format == "team" %}checked{% endif %}> Team</label>
+    </p>
+  {% elif event.allow_teams %}
+    <input type="hidden" name="format" value="team">
+  {% else %}
+    <input type="hidden" name="format" value="individual">
+  {% endif %}
+
+  {% if event.allow_teams %}
+    <p>Team name: <input name="team_name" maxlength="80" value="{{ form.team_name|default:'' }}"></p>
+    <p>Team size:
+      <select name="team_size">
+        {% for s in team_sizes %}<option value="{{ s }}" {% if form.team_size == s|stringformat:"s" %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </p>
+  {% endif %}
+
+  <h2>Members (member 1 is the leader)</h2>
+  {% for n in "1234567890" %}
+    {# the server only reads as many members as the team size; extra rows are ignored #}
+    <fieldset>
+      <legend>Member {{ forloop.counter }}</legend>
+      <input name="member_{{ forloop.counter }}_name" placeholder="Name">
+      <input name="member_{{ forloop.counter }}_phone" placeholder="03XX-XXXXXXX">
+      <input name="member_{{ forloop.counter }}_cnic" placeholder="XXXXX-XXXXXXX-X">
+      <input name="member_{{ forloop.counter }}_email" placeholder="Email">
+    </fieldset>
+  {% endfor %}
+
+  {% if event.is_paid %}
+    <p>Transaction ID: <input name="transaction_id" maxlength="60" value="{{ form.transaction_id|default:'' }}"></p>
+    <p>Payment screenshot: <input type="file" name="payment_screenshot" accept="image/*"></p>
+  {% endif %}
+  <button>Register</button>
+</form>
+<a href="{% url 'event_detail' event.id %}">Back</a>

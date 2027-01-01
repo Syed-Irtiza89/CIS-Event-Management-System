@@ -1,0 +1,8 @@
+<h1>My registrations</h1>
+<ul>
+{% for r in registrations %}
+  <li><a href="{% url 'event_detail' r.event.id %}">{{ r.event.title }}</a> ({{ r.event.start_datetime }})</li>
+{% empty %}
+  <li>No registrations yet.</li>
+{% endfor %}
+</ul>
