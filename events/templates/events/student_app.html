@@ -24,6 +24,9 @@
     window.CIS_STATIC_IMG = "{% static 'events/img/' %}";
     window.CIS_DJANGO_MODE = true;
     window.CIS_ORGANIZER_URL = "{% url 'organizer_events' %}";
+    window.CIS_LOGIN_URL = "{% url 'login' %}";
+    window.CIS_LOGOUT_URL = "{% url 'logout' %}";
+    window.CIS_CSRF_TOKEN = "{{ csrf_token }}";
     try { window.CIS_LIVE_EVENTS = evEl ? JSON.parse(evEl.textContent) : []; } catch (e) { window.CIS_LIVE_EVENTS = []; }
     try { window.CIS_LIVE_STUDENT = stEl ? JSON.parse(stEl.textContent) : null; } catch (e) { window.CIS_LIVE_STUDENT = null; }
     try { window.CIS_LIVE_REGISTERED = rgEl ? JSON.parse(rgEl.textContent) : []; } catch (e) { window.CIS_LIVE_REGISTERED = []; }

@@ -1,5 +1,5 @@
 from django.http import Http404, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
@@ -93,6 +93,10 @@ def events_api(request):
 
 @require_GET
 def student_page(request, page="home"):
+    if page == "login":
+        return redirect("login")
+    if page == "registrations":
+        return redirect("my_registrations")
     if page not in STUDENT_PAGES:
         raise Http404("Unknown page")
     return render(

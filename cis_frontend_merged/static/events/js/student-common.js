@@ -117,7 +117,23 @@
   function loginOptions() {
     return '<div class="s-account-options"><a href="' + C.url('login') + '">Login as Student</a><a href="' + C.ORGANIZER_URL + '">Login as Admin</a></div>';
   }
-  C.acts.logout = function () { var s = C.store.get(); s.profile = C.studentDemo; s.signedIn = false; C.store.save(); C.go('home'); };
+  C.acts.logout = function () {
+    if (window.CIS_DJANGO_MODE && window.CIS_LOGOUT_URL) {
+      try { sessionStorage.removeItem('cis-student-demo-v2'); } catch (e) { /* ignore */ }
+      var form = document.createElement('form');
+      form.method = 'POST';
+      form.action = window.CIS_LOGOUT_URL;
+      var csrf = document.createElement('input');
+      csrf.type = 'hidden';
+      csrf.name = 'csrfmiddlewaretoken';
+      csrf.value = window.CIS_CSRF_TOKEN || '';
+      form.appendChild(csrf);
+      document.body.appendChild(form);
+      form.submit();
+      return;
+    }
+    var s = C.store.get(); s.profile = C.studentDemo; s.signedIn = false; C.store.save(); C.go('home');
+  };
 
   C.marquee = function (slim) {
     var rows = [['Learn it', 'Build it', 'Compete', 'Connect', 'Show up'], ['Hackathons', 'Workshops', 'Bootcamps', 'Seminars', 'Coding contests', 'Campus events']];

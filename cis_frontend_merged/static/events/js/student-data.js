@@ -66,6 +66,12 @@
         filters: { events: null, competitions: null }
       };
     }
+    if (window.CIS_DJANGO_MODE) {
+      state.signedIn = !!window.CIS_LIVE_STUDENT;
+      state.profile = window.CIS_LIVE_STUDENT || { name: '', email: '', id: '', department: '', phone: '', program: '', year: '' };
+      state.registrations = Array.isArray(window.CIS_LIVE_REGISTERED) ? window.CIS_LIVE_REGISTERED : [];
+      state.counts = {};
+    }
     return state;
   }
   C.store = {
@@ -122,8 +128,8 @@
         home: '/',
         events: '/student/events/',
         competitions: '/student/competitions/',
-        registrations: '/student/registrations/',
-        login: '/student/login/',
+        registrations: '/my-registrations/',
+        login: window.CIS_LOGIN_URL || '/accounts/login/',
         signup: '/student/signup/',
         about: '/student/about/'
       };
