@@ -8,6 +8,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from events.models import Event, Registration, ScheduleItem, Speaker, TeamFee, TeamMember
 from .forms import EventForm
+from .extras import read_schedule, read_speakers, save_speakers_and_schedule
 from .permissions import organizer_required
 from .services import cancel_registration, register_for_event
 from django.contrib import messages
@@ -56,16 +57,26 @@ def cancel(request, event_id):
 @organizer_required
 @require_http_methods(["GET", "POST"])
 def create_event(request):
-    form = EventForm(request.POST, request.FILES) if request.method == "POST" else EventForm()
-    if request.method == "POST" and form.is_valid():
-        event = form.save(commit=False)
-        event.organizer = request.user
-        event.save()
-        form.sync_team_fees(event)
-        messages.success(request, "Event created: " + event.title)
-        return redirect("organizer_events")
-    status = 400 if request.method == "POST" else 200
-    return render(request, "registration/event_form.html", {"form": form, "mode": "Create"}, status=status)
+    if request.method == "POST":
+        form = EventForm(request.POST, request.FILES)
+        form_ok = form.is_valid()
+        category = form.cleaned_data.get("category") if form_ok else request.POST.get("category", "")
+        speakers, speaker_errors = read_speakers(request.POST, request.FILES, category)
+        schedule, schedule_errors = read_schedule(request.POST)
+        problems = speaker_errors + schedule_errors
+        if form_ok and not problems:
+            with transaction.atomic():
+                event = form.save(commit=False)
+                event.organizer = request.user
+                event.save()
+                form.sync_team_fees(event)
+                save_speakers_and_schedule(event, speakers, schedule)
+            messages.success(request, "Event created: " + event.title)
+            return redirect("organizer_events")
+        for text in problems:
+            messages.error(request, text)
+        return render(request, "registration/event_form.html", {"form": form, "mode": "Create"}, status=400)
+    return render(request, "registration/event_form.html", {"form": EventForm(), "mode": "Create"})
 
 
 @organizer_required
@@ -76,15 +87,21 @@ def edit_event(request, event_id):
         return HttpResponse("You can only edit your own events.", status=403, content_type="text/plain")
     if request.method == "POST":
         form = EventForm(request.POST, request.FILES, instance=event)
-    else:
-        form = EventForm(instance=event)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Event updated: " + event.title)
-        return redirect("organizer_events")
-    status = 400 if request.method == "POST" else 200
-    return render(request, "registration/event_form.html", {"form": form, "mode": "Edit"}, status=status)
-
+        form_ok = form.is_valid()
+        category = form.cleaned_data.get("category") if form_ok else request.POST.get("category", "")
+        speakers, speaker_errors = read_speakers(request.POST, request.FILES, category)
+        schedule, schedule_errors = read_schedule(request.POST)
+        problems = speaker_errors + schedule_errors
+        if form_ok and not problems:
+            with transaction.atomic():
+                form.save()
+                save_speakers_and_schedule(event, speakers, schedule)
+            messages.success(request, "Event updated: " + event.title)
+            return redirect("organizer_events")
+        for text in problems:
+            messages.error(request, text)
+        return render(request, "registration/event_form.html", {"form": form, "mode": "Edit"}, status=400)
+    return render(request, "registration/event_form.html", {"form": EventForm(instance=event), "mode": "Edit"})
 
 @organizer_required
 @require_POST
