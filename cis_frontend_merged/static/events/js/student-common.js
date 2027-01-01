@@ -126,8 +126,10 @@
     }).join('') + '</div></div>';
   };
 
+  var INSTA_ICON = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+
   function footer() {
-    var social = [['Facebook', 'f', 'https://www.facebook.com/'], ['Instagram', '◎', 'https://www.instagram.com/'], ['LinkedIn', 'in', 'https://www.linkedin.com/']];
+    var social = [['Facebook', 'f', 'https://www.facebook.com/'], ['Instagram', INSTA_ICON, 'https://www.instagram.com/'], ['LinkedIn', 'in', 'https://www.linkedin.com/']];
     return '<footer id="contact" class="s-footer"><div class="s-watermark" aria-hidden="true">CIS COMMUNITY</div><div class="s-wrap">' +
       '<div class="s-footer-grid"><div class="s-footer-brand"><a href="' + C.url('home') + '" class="s-brand">' + C.logoBox() + '<strong>CIS Community<small>NED UNIVERSITY</small></strong></a><p>Built by students, for students.</p><div class="s-social">' +
       social.map(function (s) { return '<a href="' + s[2] + '" target="_blank" rel="noreferrer" aria-label="' + s[0] + '">' + s[1] + '</a>'; }).join('') + '</div></div>' +
@@ -203,7 +205,7 @@
         body += '<label class="s-field">Share message<input data-sh-message value="' + esc(message) + '" maxlength="206"></label><div class="share-channels">' +
           '<button type="button" data-sh="copy"><b aria-hidden="true">↗</b>Copy Link</button>' +
           options.map(function (o) { return '<a href="' + o[2] + '" target="_blank" rel="noreferrer"><b aria-hidden="true">' + o[1] + '</b>' + o[0] + '</a>'; }).join('') +
-          '<button type="button" data-sh="instagram"><b aria-hidden="true">◎</b>Instagram</button><button type="button" data-sh="more"><b aria-hidden="true">···</b>More</button></div>';
+          '<button type="button" data-sh="instagram"><b aria-hidden="true">' + INSTA_ICON + '</b>Instagram</button><button type="button" data-sh="more"><b aria-hidden="true">···</b>More</button></div>';
       }
       if (view === 'copied') body += '<div class="share-qr"><p>Paste the activity link into any conversation.</p>' + C.btn({ solid: true, attrs: 'data-dlg-close', html: 'Done' }) + '</div>';
       if (view === 'more') {
