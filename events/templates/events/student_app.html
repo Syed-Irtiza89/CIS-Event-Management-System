@@ -23,7 +23,7 @@
     var rgEl = document.getElementById("cis-live-registered");
     window.CIS_STATIC_IMG = "{% static 'events/img/' %}";
     window.CIS_DJANGO_MODE = true;
-    window.CIS_ORGANIZER_URL = "{% url 'organizer_events' %}";
+    window.CIS_ORGANIZER_URL = "{% url 'organizer_dashboard' %}";
     window.CIS_LOGIN_URL = "{% url 'login' %}";
     window.CIS_LOGOUT_URL = "{% url 'logout' %}";
     window.CIS_CSRF_TOKEN = "{{ csrf_token }}";

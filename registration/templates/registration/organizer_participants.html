@@ -1,0 +1,87 @@
+{% extends "registration/organizer_base.html" %}
+{% load static %}
+
+{% block title %}Participants{% endblock %}
+{% block page_title %}Participants{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <small class="kicker">Registrations</small>
+    <h2 class="page-h">Participants</h2>
+    <p class="muted">Review each registration, see its members, and check payment screenshots.</p>
+  </div>
+  {% if selected_event %}
+  <a class="pill-btn dark" href="{% url 'participants_export' selected_event.id %}"><svg><use href="#i-download"/></svg>Export CSV</a>
+  {% endif %}
+</div>
+
+<div class="filters">
+  <label class="select-box"><span>Activity</span>
+    <select id="pickEvent" aria-label="Choose activity" onchange="if(this.value) location.href=this.value;">
+      {% for ev in all_events %}
+        <option value="{% url 'organizer_participants_event' ev.id %}" {% if selected_event and ev.id == selected_event.id %}selected{% endif %}>{{ ev.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="search-box"><svg><use href="#i-search"/></svg><input type="search" id="pSearch" placeholder="Search team or member..." aria-label="Search participants"></label>
+  <div class="status-chips" role="group" aria-label="Payment">
+    <button class="sc on" type="button" data-pay="">All</button>
+    <button class="sc" type="button" data-pay="free">Free</button>
+    <button class="sc" type="button" data-pay="pending">Pending</button>
+    <button class="sc" type="button" data-pay="verified">Verified</button>
+    <button class="sc" type="button" data-pay="rejected">Rejected</button>
+  </div>
+</div>
+
+{% if selected_event %}
+<div class="mini-stats">
+  <div><b>{{ selected_event.registered_count }}</b><span>Registered</span></div>
+  <div><b>{{ selected_event.seats_left }}</b><span>Seats left</span></div>
+  <div><b>{{ verified_count }}</b><span>Payments verified</span></div>
+  <div class="warn"><b>{{ pending_count }}</b><span>Awaiting review</span></div>
+</div>
+
+<section class="card-x">
+  <div class="tw">
+  <table class="tbl" id="pTable">
+    <thead><tr><th>Participant / Team</th><th>Size</th><th>Total fee</th><th>Registered</th><th>Payment</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for r in registrations %}
+      <tr data-pay="{{ r.payment_status }}" data-search="{{ r.team_name|lower }} {{ r.student.username|lower }} {{ r.student.get_full_name|lower }} {{ r.student.email|lower }}">
+        <td>
+          <div class="ps">
+            <span class="av-sq">{{ r.student.first_name|default:r.student.username|slice:":2"|upper }}</span>
+            <div class="team-cell">
+              <b>{% if r.team_name %}{{ r.team_name }}{% else %}{{ r.student.get_full_name|default:r.student.username }}{% endif %}</b>
+              <em>{{ r.student.email }}{% if r.team_name %} · Leader: {{ r.student.get_full_name|default:r.student.username }}{% endif %}</em>
+            </div>
+          </div>
+        </td>
+        <td>{{ r.team_size }} member{{ r.team_size|pluralize }}</td>
+        <td><b>{% if r.total_fee %}PKR {{ r.total_fee }}{% else %}Free{% endif %}</b></td>
+        <td>{{ r.registered_at|date:"d M, g:i A" }}</td>
+        <td><span class="chip pay-{{ r.payment_status }}">{{ r.get_payment_status_display }}</span></td>
+        <td class="text-end">
+          {% if r.payment_status != 'free' %}
+            <form class="d-inline" method="post" action="{% url 'registration_review' r.id %}">{% csrf_token %}<input type="hidden" name="action" value="verify"><button class="pill-btn ok sm" type="submit"><svg><use href="#i-check"/></svg>Verify</button></form>
+            <form class="d-inline" method="post" action="{% url 'registration_review' r.id %}" data-confirm="Reject this payment?"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="action" value="reject"><button class="pill-btn bad sm" type="submit"><svg><use href="#i-x"/></svg>Reject</button></form>
+          {% else %}
+            <span class="text-muted small">No payment needed</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted p-4">No registrations for this activity yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% else %}
+<div class="card-x p-5 text-center text-muted">
+  <p class="mb-3">Create an event first to view participants.</p>
+  <a class="btn-gold" href="{% url 'create_event' %}"><svg><use href="#i-plus"/></svg>Create New</a>
+</div>
+{% endif %}
+{% endblock %}

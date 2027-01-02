@@ -82,8 +82,8 @@ def create_event(request):
             return redirect("organizer_events")
         for text in problems:
             messages.error(request, text)
-        return render(request, "registration/event_form.html", {"form": form, "mode": "Create"}, status=400)
-    return render(request, "registration/event_form.html", {"form": EventForm(), "mode": "Create"})
+        return render(request, "registration/event_form.html", {"form": form, "mode": "Create", "nav_active": "create"}, status=400)
+    return render(request, "registration/event_form.html", {"form": EventForm(), "mode": "Create", "nav_active": "create"})
 
 
 @organizer_required
@@ -107,8 +107,8 @@ def edit_event(request, event_id):
             return redirect("organizer_events")
         for text in problems:
             messages.error(request, text)
-        return render(request, "registration/event_form.html", {"form": form, "mode": "Edit"}, status=400)
-    return render(request, "registration/event_form.html", {"form": EventForm(instance=event), "mode": "Edit"})
+        return render(request, "registration/event_form.html", {"form": form, "mode": "Edit", "nav_active": "events"}, status=400)
+    return render(request, "registration/event_form.html", {"form": EventForm(instance=event), "mode": "Edit", "nav_active": "events"})
 
 @organizer_required
 @require_POST
@@ -171,9 +171,104 @@ def participants(request, event_id):
 
 @organizer_required
 @require_GET
+def organizer_dashboard(request):
+    events = list(Event.objects.filter(organizer=request.user).prefetch_related("registrations"))
+    upcoming = [e for e in events if e.status == Event.STATUS_UPCOMING]
+    competitions = [e for e in events if e.is_competition]
+    total_regs = sum(e.registered_count() for e in events)
+    recent_regs = (
+        Registration.objects.filter(event__organizer=request.user)
+        .select_related("event", "student")
+        .order_by("-registered_at")[:10]
+    )
+    calendar_data = [
+        {
+            "date": timezone.localtime(e.start_datetime).strftime("%Y-%m-%d"),
+            "title": e.title,
+            "type": e.type,
+            "url": f"/events/{e.id}/",
+        }
+        for e in events
+    ]
+    almost_full = [e for e in events if e.almost_full or e.is_full()]
+    closing_soon = [e for e in events if e.closing_soon]
+    return render(
+        request,
+        "registration/organizer_dashboard.html",
+        {
+            "nav_active": "dashboard",
+            "total_events": len(events),
+            "total_competitions": len(competitions),
+            "upcoming_count": len(upcoming),
+            "total_registrations": total_regs,
+            "upcoming_events": upcoming,
+            "recent_registrations": recent_regs,
+            "calendar_data": calendar_data,
+            "today_iso": timezone.localdate().isoformat(),
+            "almost_full_events": almost_full,
+            "closing_soon_events": closing_soon,
+        },
+    )
+
+
+@organizer_required
+@require_GET
 def organizer_events(request):
     events = Event.objects.filter(organizer=request.user)
-    return render(request, "registration/organizer_events.html", {"events": events})
+    return render(
+        request,
+        "registration/organizer_events.html",
+        {"events": events, "nav_active": "events", "initial_type": ""},
+    )
+
+
+@organizer_required
+@require_GET
+def organizer_competitions(request):
+    events = Event.objects.filter(organizer=request.user)
+    return render(
+        request,
+        "registration/organizer_events.html",
+        {"events": events, "nav_active": "competitions", "initial_type": "Competition"},
+    )
+
+
+@organizer_required
+@require_GET
+def organizer_participants(request, event_id=None):
+    all_events = list(Event.objects.filter(organizer=request.user))
+    selected = None
+    if event_id is not None:
+        selected = get_object_or_404(Event, id=event_id)
+        if _not_your_event(request, selected):
+            return HttpResponse("You can only see your own events' participants.", status=403, content_type="text/plain")
+    elif all_events:
+        selected = all_events[0]
+
+    regs = []
+    verified_count = 0
+    pending_count = 0
+    if selected:
+        regs = list(
+            selected.registrations.select_related("student")
+            .prefetch_related("members")
+            .order_by("-registered_at")
+        )
+        verified_count = sum(1 for r in regs if r.payment_status == "verified")
+        pending_count = sum(1 for r in regs if r.payment_status == "pending")
+
+    return render(
+        request,
+        "registration/organizer_participants.html",
+        {
+            "nav_active": "participants",
+            "all_events": all_events,
+            "selected_event": selected,
+            "registrations": regs,
+            "verified_count": verified_count,
+            "pending_count": pending_count,
+        },
+    )
 
 
 @require_GET

@@ -1,137 +1,82 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Organizer Console · CIS Community</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif; background: #f1f5fb; color: #0f2a44; }
-    .topbar { background: linear-gradient(135deg, #0b1f4d 0%, #143678 60%, #1d4ed8 100%); color: #fff; padding: 20px 24px; }
-    .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
-    .brand img { height: 34px; width: auto; }
-    .brand strong { font-family: 'Poppins', sans-serif; font-size: 1.05rem; }
-    .nav-links { display: flex; gap: 18px; align-items: center; }
-    .nav-links a { color: #dbeafe; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
-    .nav-links a:hover { color: #fff; }
-    .logout-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); padding: 7px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-    .logout-btn:hover { background: rgba(255,255,255,0.24); }
-    .wrap { max-width: 980px; margin: 28px auto 48px; padding: 0 20px; }
-    .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-    h1 { font-family: 'Poppins', sans-serif; font-size: 1.75rem; margin: 0 0 4px; color: #0b1f4d; }
-    .sub { margin: 0; color: #64748b; font-size: 0.92rem; }
-    .alerts { display: grid; gap: 8px; margin-bottom: 18px; }
-    .alert { padding: 12px 15px; border-radius: 12px; font-size: 0.9rem; border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }
-    .alert.error { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
-    .list { display: grid; gap: 14px; }
-    .card {
-      background: #fff; border: 1px solid #d7e3f4; border-radius: 16px; padding: 20px 22px;
-      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
-      box-shadow: 0 8px 24px rgba(11, 31, 77, 0.06);
-    }
-    .info h2 { font-family: 'Poppins', sans-serif; font-size: 1.15rem; margin: 0 0 6px; color: #0b1f4d; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .meta { margin: 0; font-size: 0.88rem; color: #475569; display: flex; gap: 14px; flex-wrap: wrap; }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: #dbeafe; color: #1d4ed8; }
-    .badge.cancelled { background: #fee2e2; color: #b91c1c; }
-    .badge.completed { background: #e2e8f0; color: #475569; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .actions form { margin: 0; display: inline; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 9px;
-      font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; font-family: inherit;
-    }
-    .btn-primary { background: #1d4ed8; color: #fff; padding: 11px 20px; font-size: 0.92rem; }
-    .btn-primary:hover { background: #1e40af; }
-    .btn-outline { background: #fff; color: #0b1f4d; border-color: #cbd5e1; }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-warn { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-    .btn-warn:hover { background: #fef3c7; }
-    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-    .btn-danger:hover { background: #fee2e2; }
-    .empty { background: #fff; border: 1px solid #d7e3f4; border-radius: 16px; padding: 42px 24px; text-align: center; color: #475569; }
-    .empty p { margin: 0 0 18px; }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="{% url 'home' %}">
-        <img src="{% static 'events/img/cis-logo.png' %}" alt="CIS Community">
-        <strong>CIS Community · Organizer</strong>
-      </a>
-      <nav class="nav-links">
-        <a href="{% url 'home' %}">Student Site</a>
-        <a href="{% url 'create_event' %}">Create Event</a>
-        <form method="post" action="{% url 'logout' %}" style="margin:0">
-          {% csrf_token %}
-          <button type="submit" class="logout-btn">Log out</button>
-        </form>
-      </nav>
+{% extends "registration/organizer_base.html" %}
+{% load static %}
+
+{% block title %}{% if initial_type == 'Competition' %}Competitions{% else %}Events{% endif %}{% endblock %}
+{% block page_title %}{% if initial_type == 'Competition' %}Competitions{% else %}Events{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <small class="kicker">Activity management</small>
+    <h2 class="page-h">Events &amp; Competitions</h2>
+    <p class="muted">Select a card to view its details or make changes.</p>
+  </div>
+  <a class="btn-gold" href="{% url 'create_event' %}"><svg><use href="#i-plus"/></svg>Create New</a>
+</div>
+
+<div class="filters" id="filters">
+  <div class="seg-pill" role="group" aria-label="Type" id="typeSeg" data-initial="{{ initial_type|default:'' }}">
+    <button type="button" data-type="" class="{% if not initial_type %}on{% endif %}">All</button>
+    <button type="button" data-type="Event" class="{% if initial_type == 'Event' %}on{% endif %}">Events</button>
+    <button type="button" data-type="Competition" class="{% if initial_type == 'Competition' %}on{% endif %}">Competitions</button>
+  </div>
+  <label class="search-box"><svg><use href="#i-search"/></svg><input type="search" id="evSearch" placeholder="Search title..." value="{{ request.GET.q|default:'' }}" aria-label="Search by title"></label>
+  <div class="status-chips" role="group" aria-label="Status">
+    <button type="button" class="sc on" data-status="">All</button>
+    <button type="button" class="sc" data-status="upcoming">Upcoming</button>
+    <button type="button" class="sc" data-status="ongoing">Ongoing</button>
+    <button type="button" class="sc" data-status="completed">Completed</button>
+    <button type="button" class="sc" data-status="cancelled">Cancelled</button>
+  </div>
+</div>
+<div class="count-row"><span id="evCount">{{ events|length }} activities</span><button type="button" class="link-sm" id="clearFilters">Clear filters</button></div>
+
+<div class="ev-grid" id="evGrid">
+  {% for e in events %}
+  <article class="ev-card tone-{% if e.is_competition %}3{% else %}{{ forloop.counter|default:1 }}{% endif %}{% if forloop.first %} is-open{% endif %}" data-id="{{ e.id }}" data-type="{{ e.type }}" data-status="{{ e.status }}" data-title="{{ e.title|lower }}">
+    <button type="button" class="ev-mini" aria-label="Open {{ e.title }}">
+      <svg><use href="#i-{% if e.is_competition %}trophy{% else %}calendar{% endif %}"/></svg>
+      <b>{{ e.title }}</b>
+      <span>{{ e.registered_count }} / {{ e.capacity }} · {{ e.get_status_display }}</span>
+    </button>
+    <div class="ev-full">
+      <div class="ev-top">
+        <span class="ev-icon"><svg><use href="#i-{% if e.is_competition %}trophy{% else %}calendar{% endif %}"/></svg></span>
+        <span class="chips">
+          <span class="chip chip-w"><svg><use href="#i-{% if e.is_competition %}trophy{% else %}calendar{% endif %}"/></svg>{{ e.type }}</span>
+          <span class="chip st-{{ e.status }}">{{ e.get_status_display }}</span>
+          <span class="chip chip-w">{{ e.fee_label }}</span>
+        </span>
+      </div>
+      <h3>{{ e.title }}</h3>
+      <p class="cat">{{ e.category }}</p>
+      <div class="meta-grid">
+        <span><svg><use href="#i-calendar"/></svg>{{ e.start_datetime|date:"d M Y" }}</span>
+        <span><svg><use href="#i-clock"/></svg>{{ e.start_datetime|time:"g:i A" }} – {{ e.end_datetime|time:"g:i A" }}</span>
+        <span><svg><use href="#i-pin"/></svg>{{ e.venue }}</span>
+        <span><svg><use href="#i-users"/></svg>{{ e.registered_count }} / {{ e.capacity }} registered</span>
+      </div>
+      <div class="bar-gold" role="progressbar" aria-valuenow="{{ e.percent_full }}" aria-valuemin="0" aria-valuemax="100"><u style="width:{{ e.percent_full }}%"></u></div>
+      {% if e.registration_deadline %}
+        <p class="deadline">Registration deadline: {{ e.registration_deadline|date:"d M Y" }}</p>
+      {% endif %}
+      <div class="ev-actions">
+        <a class="pill-btn solid" href="{% url 'edit_event' e.id %}"><svg><use href="#i-edit"/></svg>Edit</a>
+        <a class="pill-btn" href="{% url 'organizer_participants_event' e.id %}"><svg><use href="#i-users"/></svg>Registrations</a>
+        <form method="post" action="{% url 'duplicate_event' e.id %}">{% csrf_token %}<button class="pill-btn" type="submit"><svg><use href="#i-copy"/></svg>Duplicate</button></form>
+        {% if e.status != 'cancelled' and e.status != 'completed' %}
+        <form method="post" action="{% url 'cancel_event' e.id %}" data-confirm="“{{ e.title }}” will be marked cancelled and registration will close.">{% csrf_token %}<button class="pill-btn" type="submit">Cancel event</button></form>
+        {% endif %}
+        <a class="pill-btn" href="{% url 'event_detail' e.id %}">View details <svg><use href="#i-chev-r"/></svg></a>
+        <form method="post" action="{% url 'delete_event' e.id %}" data-confirm="Delete “{{ e.title }}” and all of its registrations? This cannot be undone.">{% csrf_token %}<button class="pill-btn" type="submit"><svg><use href="#i-trash"/></svg>Delete</button></form>
+      </div>
     </div>
-  </header>
-
-  <main class="wrap">
-    <div class="head">
-      <div>
-        <h1>My Events</h1>
-        <p class="sub">Signed in as <strong>{{ user.username }}</strong> · Manage events, participants, and exports</p>
-      </div>
-      <a class="btn btn-primary" href="{% url 'create_event' %}">+ Create Event</a>
-    </div>
-
-    {% if messages %}
-      <div class="alerts">
-        {% for message in messages %}
-          <div class="alert{% if message.tags == 'error' %} error{% endif %}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    {% if events %}
-      <div class="list">
-        {% for e in events %}
-          <div class="card">
-            <div class="info">
-              <h2>
-                {{ e.title }}
-                <span class="badge {{ e.status }}">{{ e.get_status_display }}</span>
-              </h2>
-              <p class="meta">
-                <span><strong>{{ e.registered_count }}</strong> / {{ e.capacity }} registered</span>
-                <span>{{ e.type }} · {{ e.category }}</span>
-                <span>{{ e.venue }}</span>
-              </p>
-            </div>
-            <div class="actions">
-              <a class="btn btn-outline" href="{% url 'edit_event' e.id %}">Edit</a>
-              <a class="btn btn-outline" href="{% url 'participants' e.id %}">Participants</a>
-              <a class="btn btn-outline" href="{% url 'participants_export' e.id %}">Export CSV</a>
-              <form method="post" action="{% url 'duplicate_event' e.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline">Duplicate</button>
-              </form>
-              <form method="post" action="{% url 'cancel_event' e.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-warn">Cancel</button>
-              </form>
-              <form method="post" action="{% url 'delete_event' e.id %}" onsubmit="return confirm('Delete {{ e.title|escapejs }}?');">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-danger">Delete</button>
-              </form>
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="empty">
-        <p>You haven't created any events yet.</p>
-        <a class="btn btn-primary" href="{% url 'create_event' %}">+ Create Your First Event</a>
-      </div>
-    {% endif %}
-  </main>
-</body>
-</html>
+  </article>
+  {% empty %}
+  <div class="card-x p-5 text-center text-muted">
+    <p class="mb-3">No events yet.</p>
+    <a class="btn-gold" href="{% url 'create_event' %}"><svg><use href="#i-plus"/></svg>Create New</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

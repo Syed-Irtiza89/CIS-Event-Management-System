@@ -1,0 +1,113 @@
+{% extends "registration/organizer_base.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero" style="--hero-photo: url('{% static 'events/img/organizer-summit.webp' %}');">
+  <div class="hero-body">
+    <span class="eyebrow-chip"><i></i>CIS Community / Event Hub</span>
+    <h2 class="hero-title">Welcome back,<br><span>{{ user.first_name|default:user.username }}.</span></h2>
+    <p class="hero-sub">Here's what's happening across your campus activities.</p>
+    <a class="btn-gold" href="{% url 'create_event' %}">
+      <svg><use href="#i-plus"/></svg>Create New<svg class="after"><use href="#i-chev-r"/></svg>
+    </a>
+  </div>
+  <span class="loc-chip"><svg><use href="#i-pin"/></svg>NED University · Karachi</span>
+</section>
+
+<section class="pill-row" aria-label="Summary">
+  <div class="stat-pill sp-1">
+    <span class="sp-corner"><svg><use href="#i-calendar"/></svg></span>
+    <svg class="sp-ic"><use href="#i-calendar"/></svg>
+    <div><b data-count="{{ total_events }}">{{ total_events }}</b><strong>Total Events</strong><small>All event categories</small></div>
+  </div>
+  <div class="stat-pill sp-2">
+    <span class="sp-corner"><svg><use href="#i-trophy"/></svg></span>
+    <svg class="sp-ic"><use href="#i-trophy"/></svg>
+    <div><b data-count="{{ total_competitions }}">{{ total_competitions }}</b><strong>Hackathons &amp; Competitions</strong><small>Student challenges</small></div>
+  </div>
+  <div class="stat-pill sp-3">
+    <span class="sp-corner"><svg><use href="#i-clock"/></svg></span>
+    <svg class="sp-ic"><use href="#i-clock"/></svg>
+    <div><b data-count="{{ upcoming_count }}">{{ upcoming_count }}</b><strong>Upcoming Activities</strong><small>On the calendar</small></div>
+  </div>
+  <div class="stat-pill sp-4">
+    <span class="sp-corner"><svg><use href="#i-users"/></svg></span>
+    <svg class="sp-ic"><use href="#i-users"/></svg>
+    <div><b data-count="{{ total_registrations }}">{{ total_registrations }}</b><strong>Registrations</strong><small>Across all activities</small></div>
+  </div>
+</section>
+
+<div class="row g-4 mt-1">
+  <div class="col-xl-4 col-lg-6 dash-side">
+    <section class="card-x h-100 dash-fit">
+      <header class="card-h"><div><small>Your agenda</small><h3>Upcoming activities</h3></div>
+        <a class="link-sm" href="{% url 'organizer_events' %}">View all <svg><use href="#i-chev-r"/></svg></a></header>
+      <ul class="agenda dash-scroll">
+        {% for e in upcoming_events %}
+        <li><a href="{% url 'event_detail' e.id %}">
+          <span class="date-box"><small>{{ e.start_datetime|date:"M"|upper }}</small><b>{{ e.start_datetime|date:"d" }}</b></span>
+          <span class="thumb tone-{% if e.is_competition %}4{% else %}{{ forloop.counter|default:1 }}{% endif %}"></span>
+          <span class="ag-text"><b>{{ e.title }}</b>
+            <em><svg><use href="#i-pin"/></svg>{{ e.venue }}</em>
+            <span class="chips"><span class="chip chip-o"><svg><use href="#i-{% if e.is_competition %}trophy{% else %}calendar{% endif %}"/></svg>{{ e.type }}</span><span class="chip chip-cyan">{{ e.get_status_display }}</span></span>
+          </span>
+          <svg class="go"><use href="#i-chev-r"/></svg></a></li>
+        {% empty %}
+        <li class="p-3 text-muted">No upcoming activities yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="col-xl-4 col-lg-6">
+    <section class="card-x h-100" id="calendar" data-today="{{ today_iso }}">
+      <header class="card-h"><div><small>Schedule</small><h3>Activity calendar</h3></div><span class="icon-sq"><svg><use href="#i-calendar"/></svg></span></header>
+      <div class="cal-nav"><button type="button" class="icon-plain" id="calPrev" aria-label="Previous month"><svg><use href="#i-chev-l"/></svg></button><b id="calTitle"></b><button type="button" class="icon-plain" id="calNext" aria-label="Next month"><svg><use href="#i-chev-r"/></svg></button></div>
+      <div class="cal-grid" id="calGrid" role="grid"></div>
+      <div class="cal-day" id="calDay" aria-live="polite"></div>
+      {{ calendar_data|json_script:"cal-data" }}
+    </section>
+  </div>
+
+  <div class="col-xl-4 dash-side">
+    <section class="card-x h-100 dash-fit">
+      <header class="card-h"><div><small>Community feed</small><h3>Recent activity</h3></div><span class="icon-sq"><svg><use href="#i-users"/></svg></span></header>
+      <ul class="feed dash-scroll">
+        {% for r in recent_registrations %}
+        <li><span class="av-sq">{{ r.student.first_name|default:r.student.username|slice:":2"|upper }}</span>
+          <div><b>{{ r.student.get_full_name|default:r.student.username }} registered</b><em>{{ r.event.title }}</em>
+            <span class="chip chip-o"><svg><use href="#i-{% if r.event.is_competition %}trophy{% else %}calendar{% endif %}"/></svg>{{ r.event.type }}</span>
+            <small>{{ r.registered_at|timesince }} ago</small></div></li>
+        {% empty %}
+        <li class="p-3 text-muted">No recent registrations yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="card-x mt-4" aria-labelledby="attn">
+  <header class="card-h"><div><small>Capacity &amp; deadlines</small><h3 id="attn">Needs attention</h3></div><span class="icon-sq warn"><svg><use href="#i-warn"/></svg></span></header>
+  <div class="tabs" role="tablist">
+    <button class="tab on" role="tab" aria-selected="true" data-tab="full">Almost full</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="soon">Closing soon</button>
+  </div>
+  <div class="attn-list" data-pane="full">
+    {% for e in almost_full_events %}
+    <a class="attn" href="{% url 'event_detail' e.id %}"><b>{{ e.title }}</b><span>{{ e.seats_left }} seats left</span><i><u style="width:{{ e.percent_full }}%"></u></i></a>
+    {% empty %}
+    <p class="p-3 text-muted mb-0">No events are almost full right now.</p>
+    {% endfor %}
+  </div>
+  <div class="attn-list" data-pane="soon" hidden>
+    {% for e in closing_soon_events %}
+    <a class="attn" href="{% url 'event_detail' e.id %}"><b>{{ e.title }}</b><span>Closes {{ e.deadline_label }}</span><i><u style="width:{{ e.percent_full }}%"></u></i></a>
+    {% empty %}
+    <p class="p-3 text-muted mb-0">No registration deadlines closing soon.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
