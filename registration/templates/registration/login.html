@@ -3,162 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login · CIS Community</title>
+  <title>Sign in · CIS Community</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <script>window.tailwind=window.tailwind||{};tailwind.config={prefix:'tw-',corePlugins:{preflight:false}}</script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="{% static 'events/css/theme.css' %}">
   <link rel="icon" type="image/png" href="{% static 'events/img/favicon.png' %}">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: 'Inter', system-ui, sans-serif;
-      background: linear-gradient(135deg, #0b1f4d 0%, #143678 55%, #1d4ed8 100%);
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .card {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border-radius: 18px;
-      padding: 36px 32px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .brand img { height: 42px; width: auto; }
-    .brand h1 {
-      font-family: 'Poppins', sans-serif;
-      font-size: 1.25rem;
-      margin: 0;
-      color: #0b1f4d;
-    }
-    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: #64748b; }
-    .error {
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #334155;
-      margin: 14px 0 6px;
-    }
-    input[type="text"], input[type="password"] {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
-    .pw-wrap { position: relative; }
-    .pw-wrap input { padding-right: 42px; }
-    .pw-toggle {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: auto;
-      margin: 0;
-      padding: 4px;
-      border: 0;
-      background: transparent;
-      color: #64748b;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .pw-toggle:hover { background: transparent; color: #1d4ed8; }
-    button[type="submit"] {
-      width: 100%;
-      margin-top: 22px;
-      padding: 12px;
-      border: 0;
-      border-radius: 10px;
-      background: #1d4ed8;
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button[type="submit"]:hover { background: #1e40af; }
-    .back {
-      display: block;
-      text-align: center;
-      margin-top: 18px;
-      font-size: 0.88rem;
-      color: #475569;
-      text-decoration: none;
-    }
-    .back:hover { color: #1d4ed8; }
-  </style>
+  <link rel="apple-touch-icon" href="{% static 'events/img/favicon.png' %}">
 </head>
-<body>
-  <div class="card">
-    <div class="brand">
-      <img src="{% static 'events/img/cis-logo.png' %}" alt="CIS Community">
-      <div>
-        <h1>CIS Community</h1>
-        <p>Student &amp; Organizer Sign In</p>
-      </div>
+<body class="auth">
+<div class="login">
+  <section class="login-art">
+    <img src="{% static 'events/img/student-cis-logo-centered.png' %}" alt="CIS Community logo" width="52" height="52" class="login-mini">
+    <div>
+      <small>CIS Community · NEDUET</small>
+      <h1>Build experiences students remember.</h1>
+      <p>The workspace for events, competitions and registrations.</p>
     </div>
+  </section>
+  <section class="login-pane">
+    <div class="login-card">
+      <img src="{% static 'events/img/student-cis-logo-centered.png' %}" alt="" width="72" height="72" class="login-logo">
+      <small class="kicker teal">CIS Community</small>
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in with your student or organizer account.</p>
 
-    {% if form.errors %}
-      <div class="error">Invalid username or password. Please try again.</div>
-    {% endif %}
-
-    <form method="post" action="{% url 'login' %}">
-      {% csrf_token %}
-      <label for="id_username">Username</label>
-      <input type="text" name="username" id="id_username" autofocus required autocomplete="username">
-
-      <label for="id_password">Password</label>
-      <div class="pw-wrap">
-        <input type="password" name="password" id="id_password" required autocomplete="current-password">
-        <button type="button" class="pw-toggle" data-target="id_password" aria-label="Show password">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-
-      {% if next %}
-        <input type="hidden" name="next" value="{{ next }}">
+      {% if form.errors %}
+        <div class="alert alert-danger py-2 px-3 small mb-3">Invalid username or password. Please try again.</div>
       {% endif %}
 
-      <button type="submit">Log in</button>
-    </form>
+      <form method="post" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+        <label class="lbl" for="id_username">Username</label>
+        <input class="inp" id="id_username" name="username" type="text" autocomplete="username" placeholder="Enter your username" autofocus required>
 
-    <a class="back" href="{% url 'student_signup' %}">New student? Create an account</a>
-    <a class="back" href="{% url 'home' %}">← Back to home</a>
-  </div>
-  <script>
-    var EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-    var EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7A10.7 10.7 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.3-1.6"/><path d="M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/></svg>';
-    document.querySelectorAll('.pw-toggle').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var inp = document.getElementById(btn.getAttribute('data-target'));
-        var show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
-        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-      });
+        <label class="lbl" for="id_password">Password</label>
+        <div style="position:relative;">
+          <input class="inp" id="id_password" name="password" type="password" autocomplete="current-password" style="padding-right:42px;" required>
+          <button type="button" id="pwToggle" aria-label="Show password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#64748b;padding:4px;cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <button class="btn-gold wide" type="submit" style="margin-top:18px;">Sign in</button>
+      </form>
+      <a class="link-center" href="{% url 'student_signup' %}">New student? Create an account</a>
+      <a class="link-center" href="{% url 'home' %}">Back to student site</a>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'events/js/manage.js' %}"></script>
+<script>
+  (function () {
+    var btn = document.getElementById('pwToggle');
+    var inp = document.getElementById('id_password');
+    if (!btn || !inp) return;
+    var OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7A10.7 10.7 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.3-1.6"/><path d="M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/></svg>';
+    btn.addEventListener('click', function () {
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.innerHTML = show ? OFF : OPEN;
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
-  </script>
+  })();
+</script>
 </body>
 </html>
